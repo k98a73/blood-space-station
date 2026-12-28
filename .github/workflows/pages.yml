@@ -20,6 +20,15 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Install Blood toolchain
+        run: |
+          if ! command -v llc-19; then
+            sudo apt-get update
+            sudo apt-get install -y llvm-19
+          fi
+          scripts/install-blood
+      - name: Build browser game
+        run: scripts/test
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b
         with:
           enablement: true
