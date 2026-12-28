@@ -2,12 +2,15 @@
 
 [![Blood](https://github.com/k98a73/blood-space-station/actions/workflows/blood.yml/badge.svg?branch=main)](https://github.com/k98a73/blood-space-station/actions/workflows/blood.yml)
 [![Betterleaks](https://github.com/k98a73/blood-space-station/actions/workflows/betterleaks.yml/badge.svg?branch=main)](https://github.com/k98a73/blood-space-station/actions/workflows/betterleaks.yml)
+[![GitHub Pages](https://github.com/k98a73/blood-space-station/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/k98a73/blood-space-station/actions/workflows/pages.yml)
 
 **宇宙基地の配管が途切れた。予備の酸素ボンベは1本。居住区と研究室の両方を救うには、どこに予備の配管を通す？**
 
 Bloodの線形型と代数的エフェクトを、資源配分パズルで学ぶ個人開発プロジェクトです。型で防げるミスとゲーム側で判定する条件の違いを、プログラミング言語やパズルに興味のある人が手元で試せるようにします。
 
 **全4問をブラウザと日本語の端末で遊べます。** [ゲームロジック](src/station.blood)、[端末操作](src/play.blood)、[解の探索](src/check.blood)はBloodで実装しています。ブラウザ版もBloodが生成する[状態遷移データ](src/check_states.blood)で動作します。
+
+**[ブラウザで今すぐプレイ](https://k98a73.github.io/blood-space-station/)** · [設計・プレイ画面](docs/design/browser.png)
 
 **[ゲーム仕様書 v1.0（承認済み）](docs/game-spec.md)**　基地の構造、故障の種類、ターン進行、勝敗条件、全4問の難易度と解答を記載しています。
 
@@ -35,7 +38,7 @@ Bloodの線形型と代数的エフェクトを、資源配分パズルで学ぶ
 
 TabとShift+Tabで移動、EnterまたはSpaceで決定、Escで確認を閉じます。進捗は再読み込みでリセットされます。
 
-![問題02のブラウザ版でボンベを仮配分した状態](docs/design/browser.png)
+![問題02のブラウザ版で酸素供給状況、予備配管、仮配分を表示](docs/design/browser.png)
 
 ## 端末で遊ぶ
 
@@ -110,7 +113,8 @@ CHROME="$(command -v chromium)" NODE_PATH="$PWD/.tools/ui-test/node_modules" nod
 | テストとCI | POSIXシェル、GitHub Actions、Betterleaks |
 | 端末版 | Bloodと標準入力。パズルの判定と表示を別モジュールに分離 |
 | ブラウザ版 | HTML、CSS、JavaScript、SVG。判定と描画を分離し、[UI設計プロンプト](docs/ui-design-prompt.md)を適用。[表示規則](docs/ui-spec.md)を参照 |
-| 運用 | ローカル実行。既存のPCを利用し、有料API・常時稼働サーバーは不要 |
+| 配信 | GitHub Pages。静的ファイルで動作し、サーバー処理、有料API、ゲーム内の外部通信は不要 |
+| ライセンス | MIT。詳細は[LICENSE](LICENSE) |
 
 mainを常に動かせる状態に保つトランクベース開発を採用しています。小さく変更し、pushとプルリクエストのたびにテストと漏洩検査を実行します。
 
@@ -121,7 +125,9 @@ mainを常に動かせる状態に保つトランクベース開発を採用し�
 - [x] ボンベ配分、残数の検算、1ターンの生存判定
 - [x] 端末で全4問をプレイ、ヒントと再挑戦
 - [x] キーボードで操作でき、色と文字で供給状態が分かる2D盤面
-- [ ] プレイデモとZenn記事の公開
+- [x] GitHub Pagesでプレイデモを公開
+- [x] Zenn記事の下書きとポートフォリオ情報を整理
+- [ ] Zenn記事の推敲・公開
 
 実際の気圧や流量は扱いません。教育・娯楽向けの簡易モデルで、生命維持設備の設計には使用できません。
 
