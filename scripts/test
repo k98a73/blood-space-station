@@ -35,4 +35,5 @@ grep "plans:" build/states.txt
 build/rescue > build/rescue.txt
 "$seed" build src/crew.blood -o build/crew
 build/crew > build/crew.txt
+node scripts/lab.mjs
 node scripts/package.mjs

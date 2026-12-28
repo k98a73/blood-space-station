@@ -16,6 +16,7 @@
 - [10 ボンベ0本から勝てるかをBloodで判定する](notes/010-rewind.md)
 - [11 端末版で失敗後の操作が無反応に見えた話](notes/011-terminal-fixes.md)
 - [12 複合災害と救出順の探索](notes/012-crew.md)
+- [13 型検査と作戦の成否](notes/013-simulator.md)
 
 [記事下書き](draft.md)
 

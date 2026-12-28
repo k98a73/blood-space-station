@@ -71,6 +71,7 @@ for(const line of readFileSync('build/crew.txt','utf8').trim().split('\n')){
   }
   paths[key]={stock:[air,water,power],rank,hint}
 }
+data.lab=JSON.parse(readFileSync('build/lab.json','utf8'))
 validate(data,buildId)
 const json=JSON.stringify(data)
 assert(Buffer.byteLength(json)<=256*1024)

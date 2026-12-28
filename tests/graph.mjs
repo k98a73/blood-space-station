@@ -1,4 +1,4 @@
-import {validate} from '../web/contract.mjs'
+import {validate,drillDeck,drillDate} from '../web/contract.mjs'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
@@ -98,3 +98,34 @@ for(const [stage,{paths,forecast}] of data.crew.entries()){
 const brokenCrew=structuredClone(data)
 brokenCrew.crew[0].paths['14'].hint=2
 assert.throws(()=>validate(brokenCrew,buildId))
+
+const solutions=drillDeck.map(()=>[])
+let runsChecked=0
+for(const [id,program] of Object.entries(data.lab)){
+  if(id.includes('4')){
+    assert.equal(program.error,'E0802')
+    continue
+  }
+  for(const [key,[room,lost,wasted,pass,...parent]] of Object.entries(program.runs)){
+    const [,trigger,fault]=key
+    const target=[0,3,4,5][id[trigger===fault?0:1]]
+    assert.equal(room,target)
+    const missing=[3,4,5].filter(n=>parent[n]<0 && n!==room)
+    assert.equal(lost,Number(missing.join('')))
+    assert.equal(wasted,Number(room!==0 && parent[room]>=0))
+    assert.equal(pass,Number(!missing.length && !wasted))
+    runsChecked++
+  }
+  drillDeck.forEach((events,i)=>{
+    for(const pipe of '123') for(const trigger of events){
+      if([...events].every(f=>program.runs[pipe+trigger+f][3])) solutions[i].push(pipe+trigger+id)
+    }
+  })
+}
+assert.equal(runsChecked,1920)
+assert.deepEqual(solutions.map(a=>a.length),[1,2,3,1,2,1,2,1,5,1,2,1])
+const midnight=Date.parse('2026-01-01T00:00:00+09:00')
+assert.equal(drillDate(midnight-1).date,'2025-12-31')
+assert.equal(drillDate(midnight).date,'2026-01-01')
+assert.deepEqual(drillDate(midnight).events,drillDate(midnight+drillDeck.length*86400000).events)
+console.log('1920 simulations, 9 rejected policies and 12 solvable daily drills')

@@ -15,6 +15,21 @@ export function validate(data, build) {
   const {schemaVersion, buildId, levels, states} = data
   requireValid(schemaVersion === 1 && buildId === build && levels.length === 4)
   requireValid(Object.keys(states).length === 95)
+  for(const a of '01234') for(const b of '01234'){
+    const {snippet,error,runs}=data.lab[a+b]
+    requireValid(typeof snippet==='string' && snippet.startsWith('fn response('))
+    if(a==='4'||b==='4'){
+      requireValid(error==='E0802' && !runs)
+      continue
+    }
+    requireValid(!error && Object.keys(runs).length===120)
+    for(const pipe of '0123') for(const trigger of '34567') for(const fault of '034567'){
+      const [room,missing,wasted,pass,...parent]=runs[pipe+trigger+fault]
+      requireValid([0,3,4,5].includes(room) && [0,3,4,5,34].includes(missing))
+      requireValid([0,1].includes(wasted) && pass===Number(!missing && !wasted))
+      validatePath(parent)
+    }
+  }
   requireValid(data.crew?.length===3)
   for(const {forecast,paths} of data.crew){
     requireValid(forecast.length===3 && forecast.every(x=>typeof x==='string' && /^[1-4]{3}$/.test(x)))
@@ -86,4 +101,12 @@ function validatePath(parent){
       }
       requireValid(p===0 || visited.size===1)
     }
+}
+
+// Each string lists independent incidents, in display order, for one UTC+9 day.
+export const drillDeck=['345','346','357','367','456','347','467','356','457','3457','567','4567']
+export function drillDate(now){
+  const day=Math.floor((now+9*3600000)/86400000)
+  return {date:new Date(day*86400000).toISOString().slice(0,10),
+    events:Array.from(drillDeck[(day%drillDeck.length+drillDeck.length)%drillDeck.length],Number)}
 }
