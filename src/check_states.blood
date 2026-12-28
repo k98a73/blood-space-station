@@ -1,0 +1,77 @@
+mod station;
+
+// Each field has a single digit under the v1 contract. Pack the tuple
+// into an integer to avoid an array of structs in the seed compiler.
+fn key(g: station.Game) -> i32 {
+    let head = g.level * 1000 + g.turn * 100 + g.stock * 10 + g.moves;
+    let tail = g.installed * 1000 + g.pipe * 100 + g.room * 10 + (g.confirmed as i32);
+    head * 10000 + tail
+}
+
+fn unpack(k: i32) -> station.Game {
+    station.Game {
+        level: k / 10000000, turn: k / 1000000 % 10,
+        stock: k / 100000 % 10, moves: k / 10000 % 10,
+        installed: k / 1000 % 10, pipe: k / 100 % 10,
+        room: k / 10 % 10, confirmed: k % 10 == 1,
+    }
+}
+
+fn verify(level: i32, plans: i32, results: i32) -> bool {
+    let start = station.start(level);
+    let mut queue = [0; 64];
+    queue[0] = key(start);
+    let mut size: i32 = 1;
+    let mut cursor: i32 = 0;
+    let mut confirmed: i32 = 0;
+    while cursor < size {
+        let current = unpack(queue[cursor as usize]);
+        cursor += 1;
+        if current.confirmed { confirmed += 1; }
+        // 1..8 edit, 9 commit, 10 advance (confirmed states only).
+        let mut action: i32 = 1;
+        if current.confirmed { action = 10; }
+        while action <= 9 || (current.confirmed && action == 10) {
+            let mut next = current;
+            if action == 10 {
+                next = station.advance(current);
+            } else if action == 9 {
+                next = station.commit(current);
+            } else {
+                next = station.edit(current, action);
+            }
+            action += 1;
+            if next.stock < 0 || next.stock > 1 || next.moves < 0 { return false; }
+            let id = key(next);
+            let copy = unpack(id);
+            if copy.level != next.level || copy.turn != next.turn ||
+               copy.stock != next.stock || copy.moves != next.moves ||
+               copy.installed != next.installed || copy.pipe != next.pipe ||
+               copy.room != next.room || copy.confirmed != next.confirmed { return false; }
+            let mut i: i32 = 0;
+            while i < size {
+                if queue[i as usize] == id { break; }
+                i += 1;
+            }
+            if i == size {
+                if size >= 64 { return false; }
+                queue[size as usize] = id;
+                size += 1;
+            }
+        }
+    }
+    print_int(level);
+    print_str("  plans: ");
+    print_int(size - confirmed);
+    print_str("  results: ");
+    println_int(confirmed);
+    size - confirmed == plans && confirmed == results
+}
+
+fn main() -> i32 {
+    if !verify(1, 2, 2) { return 1; }
+    if !verify(2, 10, 7) { return 2; }
+    if !verify(3, 14, 12) { return 3; }
+    if !verify(4, 26, 22) { return 4; }
+    0
+}

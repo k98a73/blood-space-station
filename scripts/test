@@ -27,3 +27,6 @@ echo 'Station rules and winning paths passed'
 
 "$seed" build src/play.blood -o build/play
 sh tests/play.sh
+
+"$seed" build src/check_states.blood -o build/check_states
+build/check_states
