@@ -117,3 +117,6 @@ dialog p{margin:16px 0}
 #controls button[aria-pressed=true].row{background:var(--canvas);color:var(--ink);border-color:var(--primary);border-left-width:8px}
 #controls:focus{outline:solid 3px var(--action)}
 @media(min-width:840px){.jump{display:none}}
+.guide.row>div{flex:1 1 320px}
+.guide.blocked{border-left-color:var(--fault)}
+.guide strong{display:block;margin-bottom:8px}

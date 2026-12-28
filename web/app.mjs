@@ -28,6 +28,33 @@ const ops=[
   ['最後の夜明け','最終ターンにドローンを出動させて救う','Aが二度停止する。前半と後半で、守るべき部屋が変わる。']
 ]
 const medals=[0,0,0]
+const progressKey='blood-space-station.progress.v1'
+let storageOK=true,confirming=false
+function restoreProgress(){
+  try{
+    const raw=localStorage.getItem(progressKey)
+    if(!raw) return
+    const {cleared,ranks}=JSON.parse(raw)
+    if(Array.isArray(cleared) && cleared.every(n=>[1,2,3,4].includes(n)) &&
+       Array.isArray(ranks) && ranks.length===3 && ranks.every(n=>[0,1,2].includes(n))){
+      cleared.forEach(n=>done.add(n))
+      medals.splice(0,3,...ranks)
+    }
+  }catch{ storageOK=false }
+}
+function saveProgress(){
+  try{
+    if(done.size || medals.some(Boolean)){
+      localStorage.setItem(progressKey,JSON.stringify({cleared:[...done],ranks:medals}))
+    }else localStorage.removeItem(progressKey)
+    storageOK=true
+  }catch{ storageOK=false }
+}
+function progressPanel(){
+  return `<div class="row intro"><p>${storageOK?'クリアと最高評価をこのブラウザに保存します。':'保存を利用できません。記録はこの画面を閉じるまで有効です。'}</p>
+    ${confirming?'<div class="buttons"><strong>全問の達成記録を消しますか？</strong><button id="cancelErase">取り消す</button><button class="danger" id="confirmErase">記録を消す</button></div>':
+    '<button class="plain" id="erase">達成記録を消去</button>'}</div>`
+}
 let sortie=null
 const routeName=i=>['','X　B–H','Y　L–M','Z　A–M'][i]
 const droneHelp='予告に合わせて6ターン分を計画します。最初の配管は1本。指定したターンの開始時に一度だけ別の配管に替えられます。ドローンは選んだ1ターンの故障を防ぎます。ボンベは最初に孤立した1室に自動で使います。2室同時なら居住区が優先です。'
@@ -61,7 +88,7 @@ function rescue(focus,top=false){
   const uses=steps.findIndex(row=>row[2])
   const repaired=(view||1)===repair
   const outcome=rank===2?'★ 特別成功':rank?'救援成功！':`ターン${steps.length}で供給停止`
-  if(view) medals[m]=Math.max(rank,medals[m])
+  if(view && rank>medals[m]){ medals[m]=rank; saveProgress() }
   const log=forecast.map((f,i)=>{
     const t=i+1, row=steps[i]
     const choice=second && t>=change?second:first
@@ -128,7 +155,7 @@ function rescueClick(key){
   notice.textContent=document.querySelector('#controls .inset').innerText
 }
 
-function menu(){
+function menu(focus){
   const lastOp=sortie?.m
   sortie=null
   const last=level?.id
@@ -149,7 +176,7 @@ function menu(){
       <span><span class="num">MISSION ${number(l.id)}${done.has(l.id)?'　✓ 済':''}</span>
       <strong>${esc(l.title)}</strong><span class="muted">${esc(l.difficulty)}　·　${l.faults.length} ターン</span></span>
       <span class="arrow" aria-hidden="true">→</span>
-    </button>`).join('')}</div>${operationsMenu()}`,lastOp!=null?'op'+lastOp:last?'stage'+last:'',true)
+    </button>`).join('')}</div>${operationsMenu()}${progressPanel()}`,focus || (lastOp!=null?'op'+lastOp:last?'stage'+last:''),!focus)
 }
 function control(key,label,extra=''){
   const reason=s.disabled[key]
@@ -178,16 +205,18 @@ function plan(){
      ${s.spareBlocked?'<p class="danger">A停止中のためZは通れません。</p>':''}
      ${s.moveCost?'<p class="violet">確定時に付け替えを1回使います。</p>':''}
      </div><hr>`}
+   ${s.level>1&&!s.pipe?'<p>配管を選ぶと仮配分が解除されます。先に配管を選びましょう。</p>':''}
    <div class="stack smallgap"><h3>ボンベ　残り ${s.stock} 本</h3>
      ${tankNote()}
      ${reserve?`<p class="gold">${names[s.room]}に仮配分中　確定後 0 本</p>
-      <button id="undo">配分を取り消す</button>${s.level>1?'<p>配管変更で仮配分を解除します。</p>':''}`:
+      <button id="undo">ボンベだけ取り消す</button>${s.level>1?'<p>配管変更で仮配分を解除します。</p>':''}`:
       ['H','L','M'].map((k,i)=>control(k,k+'　'+names[i+3],s.next[k]?'仮配分する':'')).join('')}
    </div>
    <div class="stack smallgap">
    ${s.next.commit?'':'<p>'+reasons.choosePipe+'</p>'}
-   <button class="commit" id="commit" ${s.next.commit?'':'disabled'}>ターンを確定</button>
-   <button class="plain" id="reset" ${s.next.reset?'':'disabled'}>仮選択をリセット</button></div>`
+   ${blocked()?'<button class="jump primary" id="rewindMobile">戻って選び直す</button>':rewindButton()}
+   <button class="${blocked()?'plain':'commit'}" id="commit" ${s.next.commit?'':'disabled'}>${blocked()?'失敗を確認して終了':'ターンを確定'}</button>
+   <button class="plain" id="reset" ${s.next.reset?'':'disabled'}>今ターンの仮選択を戻す</button></div>`
 }
 function nextMission(){
   if(s.phase!=='won') return
@@ -203,22 +232,93 @@ function result(){
     ${next?`<button id="nextMission" class="primary">問題${number(next.id)}へ進む</button>`:''}
     <p>今ターンのボンベ使用 ${s.room?1:0} 本　残り ${s.stock} 本<br>付け替え ${previous.moveCost} 回　残り ${s.moves} 回</p>
     ${tankNote()}
+    ${won?'':rewindButton()}
     <button id="retry">再挑戦</button><button id="back">問題選択</button>`
 }
 function missingText(){
   return s.missing.map(k=>names[nodes.indexOf(k)]).join('・')+'に酸素が届きません。'
 }
+// Keep only the start of each visited turn. The graph cannot recover which
+// route a player took, or when a previously consumed tank was used.
+let checkpoints=[]
+function checkpoint(){
+  checkpoints.push({state:s,tankUse})
+}
+function returnPoint(){
+  return checkpoints.findLast(p=>p.state.canWin && (s.confirmed || p.state.turn<s.turn))
+}
+function rewindButton(){
+  const point=returnPoint()
+  return point?`<button id="rewind" class="${s.canWin?'plain':'primary'}">↶ ターン${point.state.turn}に戻って選び直す</button>`:''
+}
+function rewind(){
+  const point=returnPoint()
+  if(!point) return
+  checkpoints.length=point.state.turn
+  s=point.state
+  tankUse=point.tankUse
+  previous=null
+  show('',true)
+  notice.textContent=`ターン${s.turn}の開始時に戻りました。ボンベ残り${s.stock}本、付け替え残り${s.moves}回。`
+}
+function blocked(){
+  return !s.canWin && s.missing.length>0 && !s.stock
+}
+function cause(){
+  const use=tankUse?`ボンベはターン${tankUse.turn}で${names[tankUse.room]}に使用済みです。`:''
+  return use+(s.moves?'Aが停止中のため、どの配管でも少なくとも1室が孤立します。':
+    `配管${'-XYZ'[s.installed]}は固定され、付け替えは残っていません。`)
+}
+function tips(){
+  if(!s.canWin){
+    const t=returnPoint()?.state.turn||1
+    return [`ターン${t}まで戻ると、救援に間に合う選択が残っています。`,
+      s.level===3?'最初に居住区をボンベで守り、後半は研究室と医務室をつないでみよう。':
+      t===1?'最初の破断を配管で補い、Aが止まるまでボンベを残そう。':'研究室と医務室のどちらが孤立しても助け合える配管を探そう。']
+  }
+  if(s.level===4 && s.turn===1 && s.pipe>1) return ['次は中継区Aが止まり、居住区と研究室が同時に孤立します。','ボンベを次に残すため、今はBから居住区に酸素を送ろう。']
+  if(s.spareBlocked) return ['Aが止まっているため、Aを通るZでは酸素を送れません。','XかYに替え、残った未供給室にボンベを配ろう。']
+  if(s.level>1 && !s.pipe) return [level.hints[0],level.hints[1]||'Xは居住区、Yは研究室へ酸素を送れます。']
+  const after=data.states[s.next.commit]
+  if(!s.missing.length){
+    if(!after.canWin) return ['今は全室を守れますが、このまま確定すると後の故障に対応できません。',level.hints.at(-1)]
+    return [s.room?`${names[s.room]}の仮配分はこのターンだけ有効です。`:'3室とも配管でつながっています。ボンベは不要です。',
+      s.turn===level.faults.length?'確定すると救援が到着します。':`次は${faults[level.faults[s.turn]]}。確定後に「次のターン」で進みます。`]
+  }
+  if(!s.stock) return [missingText()+'付け替えが使えます。','次の破断でも逆向きに酸素を送れる接続を探そう。']
+  return [missingText()+'ボンベで守れるのは1ターンだけです。',s.level>=3?level.hints.at(-1):'未供給の部屋に仮配分し、3室に届いてから確定しよう。']
+}
 function guidance(){
-  const target=!s.pipe && s.level>1?'X':s.missing.find(k=>s.next[k])||'commit'
-  const guide=target==='X'?'配管を1本選び、どの部屋に酸素が届くか試そう。':
-    target!=='commit'?`${names[nodes.indexOf(target)]}に酸素が届きません。ボンベを仮配分して、供給状況を確認しよう。`:
-    s.missing.length?'赤い「!」が残っています。配管の変更か再挑戦を試そう。':
-    '全室に酸素が届きます。「ターンを確定」で救援を進めよう。'
-  return `<div class="guide row"><p>${guide}</p><button id="guide" data-target="${target}">${target==='X'?'配管の候補を見る ↓':target==='commit'?(s.missing.length?'未供給室を確認':'ターンを確定'):names[nodes.indexOf(target)]+'に仮配分'}</button></div>`
+  if(blocked()) return `<div class="guide blocked stack smallgap"><h2 class="danger">今の配管では復旧できません</h2>
+    <p>${missingText()}${cause()}</p><div class="buttons">${rewindButton()}</div></div>`
+  const choose=s.level>1 && (!s.pipe || s.spareBlocked || (s.missing.length && !s.stock))
+  const target=choose?'pipe':s.missing.find(k=>s.next[k])||'commit'
+  let title,guide,label
+  if(choose){
+    title='予備配管を選ぶ'
+    guide=s.spareBlocked?'Aが停止中です。Aを通らない配管に替えよう。':
+      s.level===3?'最初に確定した配管を3ターン使います。後半の破断も見て選ぼう。':
+      s.level===4?(s.installed?'ボンベは使用済み。残り1回の付け替えで未供給室をつなごう。':'設置後に1回だけ付け替えられます。まず居住区を守ろう。'):
+      'Aが止まり、居住区と研究室が孤立。まず配管で片方を救おう。'
+    label='配管の候補を見る ↓'
+  }else if(target!=='commit'){
+    title=s.level===1?'居住区を救おう':'孤立した部屋を守る'
+    guide=s.level===1?'図の × は破断、H ! は酸素が届かない居住区です。ボンベを仮配分してみよう。':
+      missingText()+'ボンベは1問に1本。確定前なら取り消せます。'
+    label=names[nodes.indexOf(target)]+'に仮配分'
+  }else{
+    title='3室に供給予定'
+    guide=s.room?`${names[s.room]}にボンベを仮配分中。確定すると1本使います。`:'全室に配管で届きます。ボンベは不要です。'
+    label='ターンを確定'
+  }
+  const step=s.level===1?(s.room?'2 / 2':'1 / 2'):s.level===2?(choose?'1 / 3':s.room?'3 / 3':'2 / 3'):''
+  return `<div class="guide row"><div><strong class="mint">${step?'練習 '+step+'　':''}${title}</strong><p>${guide}</p></div>
+    <button id="guide" class="${target==='commit'?'commit':'primary'}" data-target="${target}">${label}</button></div>`
 }
 function show(focus='',top=false){
-  if(s.phase==='won') done.add(level.id)
+  if(s.phase==='won' && !done.has(level.id)){ done.add(level.id); saveProgress() }
   const editing=s.phase==='plan'
+  const advice=editing?tips():[]
   render(`<div class="row"><div><div class="kicker">MISSION ${number(s.level)}　/　${esc(level.difficulty)}</div>
     <h1 tabindex="-1">${esc(level.title)}　ターン ${s.turn} / ${level.faults.length}</h1></div>
     ${editing?'<div class="buttons"><button class="plain" id="retry">再挑戦</button><button class="plain" id="back">問題選択</button></div>':''}</div>
@@ -230,13 +330,15 @@ function show(focus='',top=false){
    </section>
    <section class="panel stack">${editing?plan():result()}
    ${editing?`<button id="hint" class="hint" aria-expanded="${hints>0}">${hints?'ヒントを閉じる':'ヒントを表示'}</button>
-    ${level.hints.slice(0,hints).map(t=>'<p class="inset">'+esc(t)+'</p>').join('')}
-    ${hints && hints<level.hints.length?'<button id="more">もう一つ見る</button>':''}`:''}</section></div>`,focus,top)
+    ${advice.slice(0,hints).map(t=>'<p class="inset">'+esc(t)+'</p>').join('')}
+    ${hints && hints<advice.length?'<button id="more">もう一つ見る</button>':''}`:''}</section></div>`,focus,top)
 }
-function start(){
-  hints=0
+function start(opened=0){
+  hints=opened
   s=data.states[level.startId]
   previous=tankUse=null
+  checkpoints=[]
+  checkpoint()
   notice.textContent=''
   show('',true)
 }
@@ -245,6 +347,7 @@ function move(key){
   previous=s
   s=data.states[s.next[key]]
   if(key==='commit' && s.room) tankUse={turn:s.turn,room:s.room}
+  if(key==='advance') checkpoint()
   const released=previous.room&&!s.room
   let focus=key
   if(key==='commit') focus='result'
@@ -268,7 +371,7 @@ function popup(loss){
     '<p>毎ターン、居住区・研究室・医務室の3室を守ります。故障予定は最初からすべて確認できます。</p><p>酸素源Sにつながる部屋には配管で酸素が届きます。破断した線や停止中の中継区は通れません。</p><p>問題02からは双方向の予備配管を1本選びます。問題04では1回だけ付け替えられます。</p><p>ボンベは1問につき1本。未供給の1室を1ターンだけ守ります。確定前なら選び直せます。</p>'
   if(sortie) document.querySelector('#detail').textContent=droneHelp
   document.querySelector('#accept').hidden=!loss
-  document.querySelector('#close').textContent=loss?'選び直す':'閉じる'
+  document.querySelector('#close').textContent=loss?(blocked()?'盤面に戻る':'選び直す'):'閉じる'
   dialog.showModal()
 }
 document.querySelector('#help').onclick=()=>popup(false)
@@ -287,9 +390,21 @@ app.addEventListener('click',e=>{
   const btn=e.target.closest('button')
   if(!btn || btn.disabled || dialog.open) return
   const key=btn.id
+  const action=btn.dataset.target||key
   // A tap on a different button can still have detail > 1 on touch screens.
-  if(e.detail>1 && (key===lastKey || (lastKey==='commit' && key==='advance'))) return
-  lastKey=key
+  if(e.detail>1 && (action===lastKey || (lastKey==='commit' && action==='advance'))) return
+  lastKey=action
+  if(key==='erase'||key==='confirmErase'||key==='cancelErase'){
+    if(key==='confirmErase' && confirming){
+      done.clear()
+      medals.fill(0)
+      saveProgress()
+    }
+    confirming=key==='erase'
+    return menu(confirming?'cancelErase':'erase')
+  }
+  confirming=false
+  if(key==='rewind'||key==='rewindMobile') return rewind()
   if(key==='reload') return load()
   if(key==='back') return menu()
   if(key==='challenge') return launch(0)
@@ -298,8 +413,8 @@ app.addEventListener('click',e=>{
   if(key==='learn'){ level=data.levels[0]; return start() }
   if(key==='guide'){
     const target=btn.dataset.target
-    if(target==='X'){
-      const pipe=document.getElementById('X')
+    if(target==='pipe'){
+      const pipe=document.getElementById([...'XYZ'].find(k=>s.next[k]))
       pipe.focus()
       pipe.scrollIntoView({block:'center'})
       return
@@ -320,11 +435,11 @@ app.addEventListener('click',e=>{
     level=nextMission()
     return start()
   }
-  if(key==='retry') return start()
+  if(key==='retry') return start(hints)
   if(key==='hint'||key==='more'){
     hints=key==='more'?hints+1:hints?0:1
     show('hint')
-    notice.textContent=level.hints[hints-1]||''
+    notice.textContent=tips()[hints-1]||''
     return
   }
   if(key==='commit' && s.missing.length) return popup(true)
@@ -345,6 +460,7 @@ async function load(){
     validate(game,build)
     if(request!==id) return
     data=game
+    restoreProgress()
     menu()
   }catch{
     if(request===id) render(`<section class="panel error stack"><h1 tabindex="-1">${message}</h1><button id="reload">再試行</button></section>`)
