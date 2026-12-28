@@ -1,0 +1,23 @@
+namespace station
+
+pub linear struct Stock { pub amount: i32 }
+
+pub fn keep(move stock: Stock) -> i32 {
+    let Stock { amount } = stock
+    amount
+}
+
+pub fn consume(move stock: Stock) -> i32 {
+    let Stock { amount } = stock
+    amount - 1
+}
+
+pub fn bit(flag: bool) -> i32 { if flag { 1 } else { 0 } }
+
+pub fn print_str(text: str) needs { std.sys.Stdio } {
+    std.sys.Stdio.write_out(text) ?? ()
+}
+pub fn println_str(text: str) needs { std.sys.Stdio } { print_str("$text\n") }
+pub fn print_int(n: i32) needs { std.sys.Stdio } { print_str("$n") }
+pub fn println_int(n: i32) needs { std.sys.Stdio } { println_str("$n") }
+pub fn field(n: i32) needs { std.sys.Stdio } { print_str(" $n") }

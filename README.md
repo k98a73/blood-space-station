@@ -6,7 +6,7 @@
 
 **宇宙基地の配管が途切れた。予備の酸素ボンベは1本。居住区と研究室の両方を救うには、どこに予備の配管を通す？**
 
-Bloodの線形型と代数的エフェクトを、資源配分パズルで学ぶ個人開発プロジェクトです。型で防げるミスとゲーム側で判定する条件の違いを、プログラミング言語やパズルに興味のある人が手元で試せるようにします。
+[anomalyco/blood v0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25) の線形型とサービスの差し替えを、資源配分パズルで学ぶ個人開発プロジェクトです。型で防げるミスとゲーム側で判定する条件の違いを、プログラミング言語やパズルに興味のある人が手元で試せるようにします。
 
 **基本4問はブラウザと端末で、追加の救難作戦3本とクルー救出3本はブラウザで遊べます。** [ゲームロジック](src/station.blood)、[端末操作](src/play.blood)、[解の探索](src/check.blood)はBloodで実装しています。ブラウザ版もBloodが生成する[状態遷移データ](src/check_states.blood)で動作します。
 
@@ -23,8 +23,8 @@ Bloodの線形型と代数的エフェクトを、資源配分パズルで学ぶ
 国内外7大会の[18案を比較](docs/zenn/candidates.md)しました。総合点は32/35点で同率5位。故障の影響を図で見せながら、ボンベの二重使用をコンパイル時に検出できる点を重視して選びました。[選定の経緯](docs/zenn/notes/001-selection.md)に評価軸と他の候補を残しています。
 
 - **題材の出典**　NASA International Space Apps Challenge 2025 の課題「Your Home in Space: The Habitat Layout Creator」とブラジルの[PureFlowの作品](https://www.spaceappschallenge.org/2025/find-a-team/pureflow2/?tab=project)です。[NASAの受賞記録](https://www.nasa.gov/learning-resources/stem-engagement-at-nasa/nasa-announces-2025-international-space-apps-challenge-global-winners/)によると、同チームは宇宙居住施設を3Dで設計・検証し、太陽嵐などの影響を試せる仕組みを開発しました。宇宙の居住環境と故障への備えを扱う点に着想を得ました。
-- **本作の設計**　基地を6区画の接続図に単純化し、供給が途絶えた有人区画へ限られたボンベを配るターン制パズルを構想しました。現在の[実験コード](examples/oxygen.blood)では、供給状態をハンドラで切り替え、1本のボンベを線形値として扱います。
-- **技術資料と素材**　[Bloodの公式サンプルと実装状況](https://github.com/jkindrix/blood/tree/3ceccbd2d0a57d43bf6d45a197fdc90d553eddf2)を参照しました。現在の実装にPureFlowのコード、画面、3DモデルやNASAの画像・データは含めていません。NASAやPureFlowとの提携・公認関係はありません。
+- **本作の設計**　基地を6区画の接続図に単純化し、供給が途絶えた有人区画へ限られたボンベを配るターン制パズルを構想しました。現在の[実験コード](examples/oxygen.blood)では、供給状態を引数で切り替え、1本のボンベを線形値として扱います。
+- **技術資料と素材**　[Bloodの公式サンプルと実装状況](https://github.com/anomalyco/blood/tree/v0.0.25)を参照しました。現在の実装にPureFlowのコード、画面、3DモデルやNASAの画像・データは含めていません。NASAやPureFlowとの提携・公認関係はありません。
 
 ## 故障シミュレーターとデイリーチャレンジ
 
@@ -94,25 +94,40 @@ TabとShift+Tabで移動、EnterまたはSpaceで決定、Escで確認を閉じ�
 
 ## ボンベ1本の実験と動作原理
 
+旧版（0e4d033まで）は同名の別言語を使用していました。現在は端末版、状態生成、シミュレーター、CIをすべて [anomalyco/blood](https://github.com/anomalyco/blood) に移植しています。[移植と検証の記録](docs/zenn/notes/014-anomalyco.md)
+
+[救難作戦](src/rescue.blood)では、`provide` で通常の故障を返す `Incident.Simulator` と、ドローンが修理した状態を返す `Incident.Repaired` を選択します。以下はボンベの所有権だけを取り出した例です。
+
 | 独立した試行 | ボンベの扱い | 結果 |
 |---|---|---|
 | 酸素が届く | 保管する | 残り1本 |
 | 供給が途切れる | 使用する | 残り0本 |
-| 同じボンベを2回使うコードに変更 | 型検査で拒否 | E0802 |
+| 同じボンベを2回使うコードに変更 | 型検査で拒否 | use_after_move |
 
 ```blood
-fn remaining() -> i32 / {Supply} {
-    let connected = perform Supply.connected();
-    let tank: linear i32 = 1;
-    if connected == 1 { store(tank) } else { deploy(tank) }
+pub linear struct Tank { pub units: i32 }
+
+pub fn deploy(move tank: Tank) -> i32 {
+    let Tank { units } = tank
+    units - 1
+}
+
+pub fn store(move tank: Tank) -> i32 {
+    let Tank { units } = tank
+    units
+}
+
+pub fn remaining(connected: bool) -> i32 {
+    let tank = Tank { units: 1 }
+    if connected { store(move tank) } else { deploy(move tank) }
 }
 ```
 
-Bloodの `Supply` が供給状態の問い合わせを定義し、`Circuit` がシナリオごとの値を返します。`linear` は同じ変数をちょうど1回使うよう検査します。別の変数に同じボンベを重複登録するミスや、全室に酸素が届くかどうかは別途検証が必要です。
+`linear struct Tank` を `move` で渡します。`linear` は同じ変数をちょうど1回使うよう検査します。別の変数に同じボンベを重複登録するミスや、全室に酸素が届くかどうかは別途検証が必要です。
 
 ## セットアップと自動テスト
 
-Linux x86-64、Node.js 22以上、Git、curl、SHA-256が照合できるcoreutils、GCC、LLVM 19（llc-19）が必要です。インストーラーは指定コミットのBloodコンパイラとランタイムをダウンロードし、ハッシュを照合してプロジェクト内の .tools に配置します。
+Linux x86-64、Node.js 22以上、Git、curl、SHA-256が照合できるcoreutils、glibc 2.27以上、Clang 19、tar が必要です。インストーラーは anomalyco/blood v0.0.25 の公式Linux版をダウンロードし、ハッシュを照合してプロジェクト内の .tools に配置します。
 
 ```sh
 git clone https://github.com/k98a73/blood-space-station.git
@@ -122,15 +137,15 @@ scripts/test
 ./build/play
 ```
 
-テストでは[基本問題の95状態の探索](src/check_states.blood)、各状態からの勝利可能性、基本問題の正解パターン、[救難作戦の546通りの計画](src/rescue.blood)、[故障シミュレーターの1,920件](src/lab.blood)、[クルー救出の93状態](src/crew.blood)と[端末の操作例](tests/play.sh)も確認します。初期実験のテストは通常時と供給断の出力を順に照合し、二重使用を加えたコピーで意図したコンパイルエラーを確認します。次の表示を含み、スクリプト全体が終了コード0で終われば成功です。
+テストでは[基本問題の95状態の探索](src/check_states.blood)、各状態からの勝利可能性、基本問題の正解パターン、[救難作戦の546通りの計画](src/rescue.blood)、[故障シミュレーターの1,920件](src/lab.blood)、[クルー救出の93状態](src/crew.blood)と[端末の操作例](tests/play.sh)も確認します。通常時と供給断の出力を順に照合し、シミュレーターの9つの二重使用例で所有権エラーを確認します。次の表示を含み、スクリプト全体が終了コード0で終われば成功です。
 
 ```text
 1
 0
-error[E0802]: linear value used more than once
+use_after_move confirmed for all 9 invalid programs
 ```
 
-ビルド後は `./build/oxygen` で正常版だけを実行できます。[再現手順と実験記録](docs/zenn/notes/002-oxygen.md)
+ビルド後は `./build/oxygen` で正常版だけを実行できます。[再現手順と実験記録](docs/zenn/notes/014-anomalyco.md)
 
 ### ブラウザ自動テスト
 
@@ -145,7 +160,7 @@ CHROME="$(command -v chromium)" NODE_PATH="$PWD/.tools/ui-test/node_modules" nod
 
 | 担当 | 採用技術・方針 |
 |---|---|
-| 判定ロジック | Blood、LLVM 19、GCC |
+| 判定ロジック | anomalyco/blood v0.0.25、Clang 19 |
 | テストとCI | POSIXシェル、GitHub Actions、Betterleaks |
 | 端末版 | Bloodと標準入力。パズルの判定と表示を別モジュールに分離 |
 | ブラウザ版 | HTML、CSS、JavaScript、SVG。判定と描画を分離し、[UI設計プロンプト](docs/ui-design-prompt.md)を適用。[表示規則](docs/ui-spec.md)を参照 |
@@ -193,4 +208,4 @@ Gitの名前は公開用の別名、メールはGitHubのSettings → Emailsで�
 
 個人開発　[k98a73](https://github.com/k98a73) ／ [不具合報告・提案](https://github.com/k98a73/blood-space-station/issues)
 
-このリポジトリ独自のコードと文書には [MIT License](LICENSE) が適用されます。[Blood](https://github.com/jkindrix/blood) と [Betterleaks](https://github.com/betterleaks/betterleaks) にはそれぞれのライセンスが適用されます。
+このリポジトリ独自のコードと文書には [MIT License](LICENSE) が適用されます。[Blood](https://github.com/anomalyco/blood) と [Betterleaks](https://github.com/betterleaks/betterleaks) にはそれぞれのライセンスが適用されます。

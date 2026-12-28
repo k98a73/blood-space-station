@@ -17,9 +17,9 @@ export function validate(data, build) {
   requireValid(Object.keys(states).length === 95)
   for(const a of '01234') for(const b of '01234'){
     const {snippet,error,runs}=data.lab[a+b]
-    requireValid(typeof snippet==='string' && snippet.startsWith('fn response('))
+    requireValid(typeof snippet==='string' && snippet.startsWith('pub fn response('))
     if(a==='4'||b==='4'){
-      requireValid(error==='E0802' && !runs)
+      requireValid(error==='use_after_move' && !runs)
       continue
     }
     requireValid(!error && Object.keys(runs).length===120)

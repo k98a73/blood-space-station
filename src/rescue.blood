@@ -1,57 +1,55 @@
-mod station;
+namespace station
 
-// The same query can be answered by the normal forecast or a repair crew.
-deep handler Repairs for station.Incident {
-    let damage: i32
-    let active: i32
-    return(x) { x }
-    op fault() { if active == 1 { resume(0) } else { resume(damage) } }
+pub layer Incident.Repaired: Incident {
+    fn fault(damage: i32) -> i32 {
+        let _ = damage
+        0
+    }
 }
 
-fn dispatch(charge: linear i32) -> i32 { charge - 1 }
-fn standby(charge: linear i32) -> i32 { charge }
-
-fn battery(left: i32, active: i32) -> i32 {
+pub fn battery(left: i32, active: i32) -> i32 {
     if left == 0 { return 0; }
-    let charge: linear i32 = left;
-    if active == 1 { dispatch(charge) } else { standby(charge) }
+    let charge = Stock { amount: left };
+    if active == 1 { consume(move charge) } else { keep(move charge) }
 }
 
-fn event(mission: i32, turn: i32) -> i32 {
-    let schedule = [3,4,5,6,4,4, 5,7,5,3,3,3, 6,3,3,4,4,6];
-    schedule[(mission * 6 + turn - 1) as usize]
+pub fn event(mission: i32, turn: i32) -> i32 {
+    let schedule: Vec<i32> = [3,4,5,6,4,4, 5,7,5,3,3,3, 6,3,3,4,4,6];
+    schedule[(mission * 6 + turn - 1).to_u64()]
 }
 
-fn field(n: i32) { print_str(" "); print_int(n); }
-
-fn simulate(mission: i32, first: i32, second: i32, change: i32, repair: i32) -> i32 {
+pub fn simulate(mission: i32, first: i32, second: i32, change: i32, repair: i32) -> i32 needs { std.sys.Stdio } {
     print_int(mission);
     field(first); field(second); field(change); field(repair);
-    let mut stock = 1;
-    let mut power = 1;
-    let mut turn = 1;
-    let mut rank = 0;
+    let stock: i32 = 1;
+    let power: i32 = 1;
+    let turn: i32 = 1;
+    let rank: i32 = 0;
     while turn <= 6 {
         let damage = event(mission, turn);
-        let active = (turn == repair && power == 1) as i32;
+        let active = bit(turn == repair && power == 1);
         power = battery(power, active);
-        let fault = with Repairs { damage: damage, active: active } handle { perform station.Incident.fault() };
-        let mut pipe = first;
+        let fault = if active == 1 {
+            provide { Incident.Repaired } { Incident.fault(damage) }
+        } else {
+            provide { Incident.Simulator } { Incident.fault(damage) }
+        }
+        let pipe = first;
         if change > 0 && turn >= change { pipe = second; }
-        let network = station.trace(fault, pipe);
-        let mut room = 0;
-        let mut lost = 0;
-        let mut i: i32 = 3;
+        let network = trace(fault, pipe);
+        let room: i32 = 0;
+        let lost: i32 = 0;
+        let i: i32 = 3;
         while i <= 5 {
-            if network.parent[i as usize] < 0 {
+            if network.parent[i.to_u64()] < 0 {
                 if stock == 1 && room == 0 { room = i; } else { lost = lost * 10 + i; }
             }
             i += 1;
         }
-        stock = station.balance(stock, room);
+        stock = balance(stock, room);
         field(damage); field(pipe); field(room); field(lost);
-        let mut j: i32 = 0;
-        while j < 6 { field(network.parent[j as usize]); j += 1; }
+        let j: i32 = 0;
+        while j < 6 { field(network.parent[j.to_u64()]); j += 1; }
         if lost > 0 { break; }
         if turn == 6 {
             rank = 1;
@@ -65,20 +63,20 @@ fn simulate(mission: i32, first: i32, second: i32, change: i32, repair: i32) -> 
     rank
 }
 
-fn main() -> i32 {
-    let mut m = 0;
+pub fn rescue() -> u8 needs { std.sys.Stdio } {
+    let m: i32 = 0;
     while m < 3 {
-        let mut first = 1;
+        let first: i32 = 1;
         while first <= 3 {
-            let mut second = 1;
+            let second: i32 = 1;
             while second <= 3 {
-                let mut change = 0;
+                let change: i32 = 0;
                 while change <= 6 {
                     if ((first == second && change == 0) || (first != second && change >= 2)) &&
                        (m != 1 || (first != 2 && second != 2)) {
-                        let mut repair = 0;
+                        let repair: i32 = 0;
                         while repair <= 6 {
-                            simulate(m, first, second, change, repair);
+                            let _ = simulate(m, first, second, change, repair);
                             repair += 1;
                         }
                     }

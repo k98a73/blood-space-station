@@ -1,5 +1,11 @@
 # Project instructions
 
+Use only [anomalyco/blood](https://github.com/anomalyco/blood) for this project.
+Verify the release and checksum in scripts/install-blood before changing the
+toolchain. Use the matching official Blood skill, run blood check, blood lint,
+blood test and the full scripts/test. Never infer language features from another
+project named Blood. Notes 001–013 describe the pre-migration prototype.
+
 Keep puzzle rules and resource accounting in Blood. Keep rendering separate.
 Use small deterministic scenarios and test normal and failed supply paths.
 Record the compiler revision when behavior depends on the research toolchain.

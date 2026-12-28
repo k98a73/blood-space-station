@@ -1,5 +1,7 @@
 # 01　なぜ宇宙基地なのか
 
+> 旧版の記録（0e4d033以前）。技術評価・コード・診断は同名の別言語に基づきます。現行版は [anomalyco/blood の検証記録](../notes/014-anomalyco.md) を参照してください。
+
 国内4大会と海外・国際3大会の開催報告から、個人で作れる[18案](../candidates.md)を比較した。既存PCと自作データでローカル実行し、追加費用をかけずに試す想定だ。
 
 着想元は[NASA Space Apps 2025の受賞記録](https://www.nasa.gov/learning-resources/stem-engagement-at-nasa/nasa-announces-2025-international-space-apps-challenge-global-winners/)にあるブラジルのPureFlow。課題名は「Your Home in Space: The Habitat Layout Creator」。居住区を設計する題材から、既にある基地で故障が起きた後の資源配分へと問いを変えた。故障ルールやボンベの仕組みは今回の独自案。

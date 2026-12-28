@@ -1,26 +1,36 @@
-mod station;
+namespace station
 
-bridge "C" Console {
-    fn getchar() -> i32;
+pub fn ascii(c: u8) -> i32 { c.to_i32() }
+
+pub fn getchar(mut input: std.bytes.Bytes, mut cursor: u64) -> i32 needs { std.sys.Stdio } {
+    if cursor == input.len() {
+        input.clear()
+        cursor = 0
+        let count = std.sys.Stdio.read_in(mut input) ?? 0
+        if count == 0 { return -1 }
+    }
+    let c = input.view_of()[cursor].to_i32()
+    cursor += 1
+    c
 }
 
 // Accept exactly one ASCII command per line. EOF is a clean quit.
-fn command() -> i32 {
+pub fn command(mut input: std.bytes.Bytes, mut cursor: u64) -> i32 needs { std.sys.Stdio } {
     println_str("入力（1文字 + Enter）");
-    let mut key = 0;
-    let mut c = Console.getchar();
+    let key: i32 = 0;
+    let c = getchar(mut input, mut cursor);
     while c >= 0 && c != 10 {
         if c != 32 && c != 13 && c != 9 {
             if key == 0 { key = c; } else { key = -1; }
         }
-        c = Console.getchar();
+        c = getchar(mut input, mut cursor);
     }
-    if c < 0 && key == 0 { return 'Q' as i32; }
+    if c < 0 && key == 0 { return 81; }
     if key >= 97 && key <= 122 { return key - 32; }
     key
 }
 
-fn node(id: i32) {
+pub fn node(id: i32) needs { std.sys.Stdio } {
     if id == 0 { print_str("S"); }
     if id == 1 { print_str("A"); }
     if id == 2 { print_str("B"); }
@@ -29,27 +39,27 @@ fn node(id: i32) {
     if id == 5 { print_str("M"); }
 }
 
-fn route(net: station.Network, room: i32) {
+pub fn route(net: Network, room: i32) needs { std.sys.Stdio } {
     if room != 0 {
-        route(net, net.parent[room as usize]);
+        route(net, net.parent[room.to_u64()]);
         print_str(" → ");
     }
     node(room);
 }
 
-fn room_name(room: i32) {
+pub fn room_name(room: i32) needs { std.sys.Stdio } {
     if room == 3 { print_str("H 居住区"); }
     if room == 4 { print_str("L 研究室"); }
     if room == 5 { print_str("M 医務室"); }
 }
 
 // Lists the rooms that have no supply, e.g. "H 居住区・L 研究室".
-fn print_missing(g: station.Game) {
-    let net = station.supply(g);
-    let mut r: i32 = 3;
-    let mut first = true;
+pub fn print_missing(g: Game) needs { std.sys.Stdio } {
+    let net = supply(g);
+    let r: i32 = 3;
+    let first = true;
     while r <= 5 {
-        if station.missing(g, net, r) {
+        if missing(g, net, r) {
             if !first { print_str("・"); }
             room_name(r);
             first = false;
@@ -60,33 +70,33 @@ fn print_missing(g: station.Game) {
 
 // Returns the first unsolved mission after the current one, wrapping around,
 // or 0 when every mission is solved. Matches the browser's next-mission rule.
-fn next_unsolved(level: i32, cleared: [bool; 4]) -> i32 {
-    let mut i: i32 = level + 1;
+pub fn next_unsolved(level: i32, cleared: [bool; 4]) -> i32 {
+    let i: i32 = level + 1;
     while i <= 4 {
-        if !cleared[(i - 1) as usize] { return i; }
+        if !cleared[(i - 1).to_u64()] { return i; }
         i += 1;
     }
     i = 1;
     while i <= 4 {
-        if !cleared[(i - 1) as usize] { return i; }
+        if !cleared[(i - 1).to_u64()] { return i; }
         i += 1;
     }
     0
 }
 
-fn pipe_name(pipe: i32) {
+pub fn pipe_name(pipe: i32) needs { std.sys.Stdio } {
     if pipe == 0 { print_str("なし"); }
     if pipe == 1 { print_str("X (B-H)"); }
     if pipe == 2 { print_str("Y (L-M)"); }
     if pipe == 3 { print_str("Z (A-M)"); }
 }
 
-fn forecast(g: station.Game) {
-    let mut t = 1;
-    while t <= station.turns(g.level) {
+pub fn forecast(g: Game) needs { std.sys.Stdio } {
+    let t: i32 = 1;
+    while t <= turns(g.level) {
         if t == g.turn { print_str("> "); } else { print_str("  "); }
         print_int(t);
-        let fault = station.incident(g.level, t);
+        let fault = incident(g.level, t);
         if fault == 3 { println_str("  A-H 破断"); }
         if fault == 4 { println_str("  A-L 破断"); }
         if fault == 5 { println_str("  B-M 破断"); }
@@ -95,13 +105,13 @@ fn forecast(g: station.Game) {
     }
 }
 
-fn board(g: station.Game) {
+pub fn board(g: Game) needs { std.sys.Stdio } {
     print_str("\n問題 0");
     print_int(g.level);
     print_str("  ターン ");
     print_int(g.turn);
     print_str("/");
-    println_int(station.turns(g.level));
+    println_int(turns(g.level));
     println_str("H ─ A ─ L    S 酸素源");
     println_str("    │        A・B 中継区");
     println_str("    S");
@@ -117,22 +127,22 @@ fn board(g: station.Game) {
     if !g.confirmed {
         print_str("仮接続 ");
         pipe_name(g.pipe);
-        if station.rerouted(g) { print_str("  確定時に付け替え1回"); }
+        if rerouted(g) { print_str("  確定時に付け替え1回"); }
         println_str("");
         if g.room != 0 { println_str("ボンベ1本を仮配分中"); }
     }
-    if g.pipe == 3 && station.incident(g.level, g.turn) == 6 {
+    if g.pipe == 3 && incident(g.level, g.turn) == 6 {
         println_str("注意  A停止中のためZは通れません。");
     }
-    let net = station.supply(g);
-    let mut room: i32 = 3;
+    let net = supply(g);
+    let room: i32 = 3;
     while room <= 5 {
         if room == 3 { print_str("H 居住区  "); }
         if room == 4 { print_str("L 研究室  "); }
         if room == 5 { print_str("M 医務室  "); }
         if room == g.room {
             println_str("ボンベ供給");
-        } else if net.parent[room as usize] < 0 {
+        } else if net.parent[room.to_u64()] < 0 {
             println_str("未供給（Sからの経路なし）");
         } else {
             print_str("配管供給  ");
@@ -143,7 +153,7 @@ fn board(g: station.Game) {
     }
 }
 
-fn hint(level: i32, more: bool) {
+pub fn hint(level: i32, more: bool) needs { std.sys.Stdio } {
     if level == 1 { println_str("A-Hの先にある居住区に注目。Hでボンベを使えます。"); }
     if level == 2 { println_str("Aを通らずにHかLを復旧し、もう一方にボンベを使います。"); }
     if level == 3 {
@@ -156,32 +166,34 @@ fn hint(level: i32, more: bool) {
     }
 }
 
-fn action(key: i32) -> i32 {
-    if key == 'X' as i32 { return 1; }
-    if key == 'Y' as i32 { return 2; }
-    if key == 'Z' as i32 { return 3; }
-    if key == 'H' as i32 { return 4; }
-    if key == 'L' as i32 { return 5; }
-    if key == 'M' as i32 { return 6; }
-    if key == 'U' as i32 { return 7; }
-    if key == 'C' as i32 { return 8; }
+pub fn action(key: i32) -> i32 {
+    if key == ascii('X') { return 1; }
+    if key == ascii('Y') { return 2; }
+    if key == ascii('Z') { return 3; }
+    if key == ascii('H') { return 4; }
+    if key == ascii('L') { return 5; }
+    if key == ascii('M') { return 6; }
+    if key == ascii('U') { return 7; }
+    if key == ascii('C') { return 8; }
     0
 }
 
-fn main() -> i32 {
-    let mut g = station.start(1);
-    let mut menu = true;
-    let mut more = false;
-    let mut cleared = [false, false, false, false];
-    let mut total = 0;
+pub fn play() -> u8 needs { std.sys.Stdio } {
+    let input = std.bytes.Bytes.new()
+    let cursor: u64 = 0
+    let g = start(1);
+    let menu = true;
+    let more = false;
+    let cleared = [false, false, false, false];
+    let total: i32 = 0;
     loop {
         if menu {
             println_str("\nBLOOD SPACE STATION");
             println_str("救援まで毎ターン、有人3室すべてに酸素を届けよう。");
             println_str("予備配管は双方向。ボンベは1室を1ターンだけ守ります。");
-            let mut i: i32 = 1;
+            let i: i32 = 1;
             while i <= 4 {
-                if cleared[(i - 1) as usize] { print_str("[済] "); } else { print_str("[  ] "); }
+                if cleared[(i - 1).to_u64()] { print_str("[済] "); } else { print_str("[  ] "); }
                 if i == 1 { println_str("1  最初の警報        入門"); }
                 if i == 2 { println_str("2  分断された基地    初級"); }
                 if i == 3 { println_str("3  三度の破断        中級"); }
@@ -189,10 +201,10 @@ fn main() -> i32 {
                 i += 1;
             }
             println_str("1〜4 問題選択   Q 終了");
-            let choice = command();
-            if choice == 'Q' as i32 { return 0; }
+            let choice = command(mut input, mut cursor);
+            if choice == ascii('Q') { return 0; }
             if choice >= 49 && choice <= 52 {
-                g = station.start(choice - 48);
+                g = start(choice - 48);
                 menu = false;
                 more = false;
             }
@@ -203,14 +215,14 @@ fn main() -> i32 {
             if g.level > 1 { println_str("予備配管  X B-H   Y L-M   Z A-M"); }
             println_str("ボンベ    H 居住区   L 研究室   M 医務室");
             println_str("U 配分取消   C 仮選択リセット   T 確定   ? ヒント");
-        } else if !station.safe(g) {
+        } else if !safe(g) {
             print_str("救援失敗  未供給の部屋 ");
             print_missing(g);
             println_str("");
-        } else if g.turn == station.turns(g.level) {
+        } else if g.turn == turns(g.level) {
             println_str("救援到着  クリア！");
-            if !cleared[(g.level - 1) as usize] {
-                cleared[(g.level - 1) as usize] = true;
+            if !cleared[(g.level - 1).to_u64()] {
+                cleared[(g.level - 1).to_u64()] = true;
                 total += 1;
             }
             if total == 4 { println_str("全4問クリア！"); }
@@ -219,24 +231,24 @@ fn main() -> i32 {
             println_str("全室供給成功  N 次のターン");
         }
         println_str("R 再挑戦   B 問題選択   Q 終了");
-        let key = command();
-        if key == 'Q' as i32 { return 0; }
-        if key == 'B' as i32 { menu = true; continue; }
-        if key == 'R' as i32 { g = station.start(g.level); more = false; continue; }
+        let key = command(mut input, mut cursor);
+        if key == ascii('Q') { return 0; }
+        if key == ascii('B') { menu = true; continue; }
+        if key == ascii('R') { g = start(g.level); more = false; continue; }
         if g.confirmed {
             let next = next_unsolved(g.level, cleared);
-            if key == 'N' as i32 && station.safe(g) {
-                if g.turn < station.turns(g.level) {
-                    g = station.advance(g);
+            if key == ascii('N') && safe(g) {
+                if g.turn < turns(g.level) {
+                    g = advance(g);
                 } else if next != 0 {
-                    g = station.start(next);
+                    g = start(next);
                     more = false;
                 } else {
                     println_str("未クリアの問題はありません。");
                 }
-            } else if !station.safe(g) {
+            } else if !safe(g) {
                 println_str("救援失敗のため編集できません。R で再挑戦、B で問題選択");
-            } else if g.turn == station.turns(g.level) {
+            } else if g.turn == turns(g.level) {
                 if next != 0 {
                     println_str("クリア済みのため編集できません。R で再挑戦、N で次の未クリア問題へ");
                 } else {
@@ -247,25 +259,25 @@ fn main() -> i32 {
             }
             continue;
         }
-        if key == '?' as i32 { hint(g.level, more); more = true; continue; }
-        if key == 'T' as i32 {
+        if key == ascii('?') { hint(g.level, more); more = true; continue; }
+        if key == ascii('T') {
             if g.level > 1 && g.pipe == 0 {
                 println_str("先に予備配管を選んでください。");
                 continue;
             }
-            if !station.safe(g) {
+            if !safe(g) {
                 print_str("未供給の部屋 ");
                 print_missing(g);
                 println_str("\nF このまま確定して敗北   その他 選び直す");
-                let confirm = command();
-                if confirm == 'Q' as i32 { return 0; }
-                if confirm != 'F' as i32 { continue; }
+                let confirm = command(mut input, mut cursor);
+                if confirm == ascii('Q') { return 0; }
+                if confirm != ascii('F') { continue; }
             }
-            g = station.commit(g);
+            g = commit(g);
             continue;
         }
         let op_id = action(key);
-        let next = station.edit(g, op_id);
+        let next = edit(g, op_id);
         if op_id == 0 { println_str("表示されたキーを1つ入力してください。"); }
         if op_id >= 1 && op_id <= 3 && next.pipe != op_id {
             println_str("配管を設置・変更できません。");

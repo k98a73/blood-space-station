@@ -11,9 +11,9 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          if ! command -v llc-19; then
+          if ! command -v clang-19; then
             sudo apt-get update
-            sudo apt-get install -y llvm-19
+            sudo apt-get install -y clang-19
           fi
       - run: scripts/install-blood
       - run: scripts/test

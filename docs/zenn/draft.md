@@ -10,7 +10,7 @@ published: false
 
 **公開前の下書きです。** コード例は実際のファイルと照合してから引用してください。各問題の解答が出てくるので、ゲームを先に遊びたい場合は[こちら](https://k98a73.github.io/blood-space-station/)からどうぞ。
 
-宇宙基地の配管が壊れ、予備の酸素ボンベは1本だけ。居住区と研究室をどう守るか。Bloodの線形型を触ってみる題材として、基本4問と救難作戦3本の故障耐性パズルを作りました。
+宇宙基地の配管が壊れ、予備の酸素ボンベは1本だけ。居住区と研究室をどう守るか。[anomalyco/blood v0.0.25](https://github.com/anomalyco/blood/tree/v0.0.25) の線形型を試す題材として、基本4問、救難作戦3本、クルー救出3本の故障耐性パズルを作りました。
 
 このゲームで試したかったのは、線形型が資源の二重使用をどこまで防ぎ、どの条件をゲーム側のテストに任せるのかです。[ブラウザでプレイ](https://k98a73.github.io/blood-space-station/)できます。ソースは[GitHub](https://github.com/k98a73/blood-space-station)でMITライセンス公開です。
 
@@ -29,14 +29,25 @@ Bloodの線形型を調べる中で、使い切りの資源なら「同じ値を
 最初に、小さな例で「供給があればボンベを保管し、途切れたら使う」という分岐を作りました。実験コードは[`examples/oxygen.blood`](../../examples/oxygen.blood)にあります。
 
 ```blood
-fn remaining() -> i32 / {Supply} {
-    let connected = perform Supply.connected();
-    let tank: linear i32 = 1;
-    if connected == 1 { store(tank) } else { deploy(tank) }
+pub linear struct Tank { pub units: i32 }
+
+pub fn deploy(move tank: Tank) -> i32 {
+    let Tank { units } = tank
+    units - 1
+}
+
+pub fn store(move tank: Tank) -> i32 {
+    let Tank { units } = tank
+    units
+}
+
+pub fn remaining(connected: bool) -> i32 {
+    let tank = Tank { units: 1 }
+    if connected { store(move tank) } else { deploy(move tank) }
 }
 ```
 
-`Supply.connected()`の返り値はハンドラが決めます。`tank`は各分岐で一度だけ消費されます。同じボンベを二度使うようにコードを書き換えると、Bloodの型検査がE0802を出して拒否します。
+`connected` は供給の有無です。`tank`は各分岐で一度だけ消費されます。同じボンベを二度使うようにコードを書き換えると、Bloodの所有権検査が `use_after_move` を出して拒否します。
 
 この結果は「ボンベの値を線形値として扱うコードで、同じ変数を二度使う誤りを検出できた」という範囲です。別の名前で同じ資源を複製することや、全区画に酸素が届くことまで自動で保証されるわけではありません。
 
@@ -52,7 +63,7 @@ fn remaining() -> i32 / {Supply} {
 
 基本問題で1室だけ孤立すると、ボンベの配分先はほとんど決まっています。そこで追加の救難作戦では配分を自動にして、どのターンで故障そのものを防ぐかをプレイヤーに委ねました。
 
-[救難作戦の実装](../../src/rescue.blood)では、基本問題と同じ `Incident.fault()` に別のハンドラ `Repairs` で答えます。通常は故障番号、ドローンを出したターンは故障なしを表す0が返ります。あとはどちらも同じ `station.trace` で酸素の経路を計算できます。
+[救難作戦の実装](../../src/rescue.blood)では、`provide` でサービス `Incident` の実装を `Incident.Simulator` と `Incident.Repaired` から選びます。通常は故障番号、ドローンを出したターンは故障なしを表す0が返ります。あとはどちらも同じ `station.trace` で酸素の経路を計算できます。
 
 電池はボンベとは別の線形値です。各ターンで保管するか使うかを選びます。1回の精算で同じ値を二度使わないことと、次のターンに正しい残量を渡すことは別の課題です。そこでビルド時に全546計画を生成し、修理したターンに各室がつながることやボンベの使用回数を調べました。[検証メモ（解答あり）](notes/009-rescue.md)には、同時に孤立した2室の一方を記録し損ねた例も残しています。
 
@@ -64,17 +75,17 @@ fn remaining() -> i32 / {Supply} {
 
 ## 救出順を変えると、同じ災害でも消費が変わる
 
-クルー救出で最初にソラを救うと、居住区の酸素漏れが再発しても酸素は減りません。無人の部屋だからです。そこで災害の予定を返すエフェクトと、誰が残っているかを調べて備蓄を精算する処理を分けました。4人から3人を順に選ぶ方法は24通り。途中で資源が足りなくなった枝を打ち切り、子から親に成功の可否を伝えると、ヒントにも巻き戻しにも同じ探索結果を使えました。[実験記録と検算](notes/012-crew.md)
+クルー救出で最初にソラを救うと、居住区の酸素漏れが再発しても酸素は減りません。無人の部屋だからです。そこで災害の予定を返す関数と、誰が残っているかを調べて備蓄を精算する処理を分けました。4人から3人を順に選ぶ方法は24通り。途中で資源が足りなくなった枝を打ち切り、子から親に成功の可否を伝えると、ヒントにも巻き戻しにも同じ探索結果を使えました。[実験記録と検算](notes/012-crew.md)
 
 ## 片方しか動かないのに、両方にボンベを書いていいのか
 
-故障の有無で処理を分けると、if と else の両方に同じボンベが登場します。それでも実際に実行する枝は1つ。今回のBloodでは、この書き方は通り、同じ枝で2回渡すと E0802 になりました。送り先を間違えて研究室が孤立しても型検査は通ります。
+故障の有無で処理を分けると、if と else の両方に同じボンベが登場します。それでも実際に実行する枝は1つ。今回のBloodでは、この書き方は通り、同じ枝で2回渡すと use_after_move になりました。送り先を間違えて研究室が孤立しても型検査は通ります。
 
-そこでシミュレーターでは、検査に使った関数と、その関数で各故障を試した結果を並べました。ブラウザではビルド時の結果を参照しています。[25本を比較した検証記録](notes/013-simulator.md)
+そこでシミュレーターでは、検査に使った関数と、その関数で各故障を試した結果を並べました。ブラウザではビルド時の結果を参照しています。[25本を比較した検証記録](notes/014-anomalyco.md)
 
 ## 再現してみる
 
-Linux x86-64、Node.js 22以上、Git、GCC、LLVM 19が必要です。Bloodコンパイラとランタイムは固定した版を[`scripts/install-blood`](../../scripts/install-blood)で取得します。
+Linux x86-64、Node.js 22以上、Git、Clang 19、curl、tar、coreutilsが必要です。Bloodコンパイラとランタイムは固定した版を[`scripts/install-blood`](../../scripts/install-blood)で取得します。
 
 ```sh
 git clone https://github.com/k98a73/blood-space-station.git
@@ -94,7 +105,7 @@ scripts/test
 ## 参照と制作情報
 
 - [Blood Space Station](https://github.com/k98a73/blood-space-station) · [MITライセンス](../../LICENSE)
-- [Blood公式サンプルと実装状況](https://github.com/jkindrix/blood/tree/3ceccbd2d0a57d43bf6d45a197fdc90d553eddf2)
+- [Blood公式サンプルと実装状況](https://github.com/anomalyco/blood/tree/v0.0.25)
 - [NASA International Space Apps Challenge 2025の受賞記録](https://www.nasa.gov/learning-resources/stem-engagement-at-nasa/nasa-announces-2025-international-space-apps-challenge-global-winners/)
 - [PureFlowのプロジェクト紹介](https://www.spaceappschallenge.org/2025/find-a-team/pureflow2/?tab=project)
 

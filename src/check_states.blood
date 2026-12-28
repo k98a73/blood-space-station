@@ -1,15 +1,14 @@
-mod station;
+namespace station
 
-// Each field has a single digit under the v1 contract. Pack the tuple
-// into an integer to avoid an array of structs in the seed compiler.
-fn key(g: station.Game) -> i32 {
+// Pack the eight single-digit fields for the web data format.
+pub fn key(g: Game) -> i32 {
     let head = g.level * 1000 + g.turn * 100 + g.stock * 10 + g.moves;
-    let tail = g.installed * 1000 + g.pipe * 100 + g.room * 10 + (g.confirmed as i32);
+    let tail = g.installed * 1000 + g.pipe * 100 + g.room * 10 + (bit(g.confirmed));
     head * 10000 + tail
 }
 
-fn unpack(k: i32) -> station.Game {
-    station.Game {
+pub fn unpack(k: i32) -> Game {
+    Game {
         level: k / 10000000, turn: k / 1000000 % 10,
         stock: k / 100000 % 10, moves: k / 10000 % 10,
         installed: k / 1000 % 10, pipe: k / 100 % 10,
@@ -18,82 +17,78 @@ fn unpack(k: i32) -> station.Game {
 }
 
 // Emit a compact record for the static browser build. All decisions
-// (including losses and unavailable transitions) come from station.
-fn field(n: i32) {
-    print_str(" ");
-    print_int(n);
-}
+// (including losses and unavailable transitions) come from the Blood rules.
 
 // Reset only tentative edits. Each recursive call advances one turn.
 // With one tank, any surviving plan must cover every disconnected room.
-fn can_win(g: station.Game) -> bool {
+pub fn can_win(g: Game) -> bool {
     if g.confirmed {
-        if !station.safe(g) { return false; }
-        if g.turn == station.turns(g.level) { return true; }
-        return can_win(station.advance(g));
+        if !safe(g) { return false; }
+        if g.turn == turns(g.level) { return true; }
+        return can_win(advance(g));
     }
-    let base = station.edit(g, 8);
-    let mut pipe: i32 = 1;
+    let base = edit(g, 8);
+    let pipe: i32 = 1;
     if g.level == 1 { pipe = 0; }
     while pipe <= 3 {
-        let mut plan = station.edit(base, pipe);
+        let plan = edit(base, pipe);
         if plan.pipe == pipe {
-            let net = station.supply(plan);
-            let mut room: i32 = 3;
+            let net = supply(plan);
+            let room: i32 = 3;
             while room <= 5 {
-                if station.missing(plan, net, room) {
-                    plan = station.edit(plan, room + 1);
+                if missing(plan, net, room) {
+                    plan = edit(plan, room + 1);
                 }
                 room += 1;
             }
-            if can_win(station.commit(plan)) { return true; }
+            if can_win(commit(plan)) { return true; }
         }
         pipe += 1;
     }
     false
 }
 
-fn emit(g: station.Game) {
-    let net = station.supply(g);
+pub fn emit(g: Game) needs { std.sys.Stdio } {
+    let net = supply(g);
     print_int(key(g));
-    field(can_win(g) as i32);
-    field(station.incident(g.level, g.turn));
-    field(station.turns(g.level));
+    field(bit(can_win(g)));
+    field(incident(g.level, g.turn));
+    field(turns(g.level));
     if !g.confirmed { field(0); }
-    else if !station.safe(g) { field(3); }
-    else if g.turn == station.turns(g.level) { field(2); }
+    else if !safe(g) { field(3); }
+    else if g.turn == turns(g.level) { field(2); }
     else { field(1); }
-    if station.rerouted(g) { field(1); } else { field(0); }
-    let mut i: i32 = 0;
+    if rerouted(g) { field(1); } else { field(0); }
+    let i: i32 = 0;
     while i < 6 {
-        field(net.parent[i as usize]);
+        field(net.parent[i.to_u64()]);
         i += 1;
     }
 }
 
-fn verify(level: i32, plans: i32, results: i32) -> bool {
-    let start = station.start(level);
-    let mut queue = [0; 64];
+pub fn verify_level(level: i32, plans: i32, results: i32) -> bool needs { std.sys.Stdio } {
+    let start = start(level);
+    let queue = Vec.filled<i32>(64, 0);
     queue[0] = key(start);
-    let mut size: i32 = 1;
-    let mut cursor: i32 = 0;
-    let mut confirmed: i32 = 0;
+    let size: i32 = 1;
+    let cursor: i32 = 0;
+    let confirmed: i32 = 0;
     while cursor < size {
-        let current = unpack(queue[cursor as usize]);
+        let current = unpack(queue[cursor.to_u64()]);
         cursor += 1;
         emit(current);
         if current.confirmed { confirmed += 1; }
         // 1..8 edit, 9 commit, 10 advance (confirmed states only).
-        let mut action: i32 = 1;
+        let action: i32 = 1;
         if current.confirmed { action = 10; }
         while action <= 9 || (current.confirmed && action == 10) {
-            let mut next = current;
+            let next = current;
             if action == 10 {
-                next = station.advance(current);
+                next = advance(current);
             } else if action == 9 {
-                next = station.commit(current);
+                next = commit(current);
             } else {
-                next = station.edit(current, action);
+                next = edit(current, action);
             }
             action += 1;
             if next.stock < 0 || next.stock > 1 || next.moves < 0 { return false; }
@@ -104,14 +99,14 @@ fn verify(level: i32, plans: i32, results: i32) -> bool {
                copy.stock != next.stock || copy.moves != next.moves ||
                copy.installed != next.installed || copy.pipe != next.pipe ||
                copy.room != next.room || copy.confirmed != next.confirmed { return false; }
-            let mut i: i32 = 0;
+            let i: i32 = 0;
             while i < size {
-                if queue[i as usize] == id { break; }
+                if queue[i.to_u64()] == id { break; }
                 i += 1;
             }
             if i == size {
                 if size >= 64 { return false; }
-                queue[size as usize] = id;
+                queue[size.to_u64()] = id;
                 size += 1;
             }
         }
@@ -125,10 +120,10 @@ fn verify(level: i32, plans: i32, results: i32) -> bool {
     size - confirmed == plans && confirmed == results
 }
 
-fn main() -> i32 {
-    if !verify(1, 2, 2) { return 1; }
-    if !verify(2, 10, 7) { return 2; }
-    if !verify(3, 14, 12) { return 3; }
-    if !verify(4, 26, 22) { return 4; }
+pub fn check_states() -> u8 needs { std.sys.Stdio } {
+    if !verify_level(1, 2, 2) { return 1; }
+    if !verify_level(2, 10, 7) { return 2; }
+    if !verify_level(3, 14, 12) { return 3; }
+    if !verify_level(4, 26, 22) { return 4; }
     0
 }

@@ -22,9 +22,9 @@ jobs:
           persist-credentials: false
       - name: Install Blood toolchain
         run: |
-          if ! command -v llc-19; then
+          if ! command -v clang-19; then
             sudo apt-get update
-            sudo apt-get install -y llvm-19
+            sudo apt-get install -y clang-19
           fi
           scripts/install-blood
       - name: Build browser game

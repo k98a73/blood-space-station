@@ -1,5 +1,7 @@
 # 06　色の意味を画面間で保つ
 
+> 旧版の記録（0e4d033以前）。技術評価・コード・診断は同名の別言語に基づきます。現行版は [anomalyco/blood の検証記録](../notes/014-anomalyco.md) を参照してください。
+
 [Google Labsの書式仕様](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md)に合わせて、ブラウザ版の共通値と理由を[DESIGN.md](../../../DESIGN.md)に集約した。6体系の[比較と作図規則](../../ui-spec.md)は判断の経緯として残す。スタイル値と説明が食い違った場合にどちらを使うかが明確になる。
 
 ## 再現と検証

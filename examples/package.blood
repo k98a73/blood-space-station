@@ -1,0 +1,5 @@
+Package {
+    name: "oxygen"
+    version: "0.1.0"
+    entry: "oxygen.main"
+}

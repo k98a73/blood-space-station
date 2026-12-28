@@ -1,54 +1,49 @@
-mod station;
+namespace station
 
-// Each run installs one possible incident around the same response program.
-deep handler Simulator for station.Incident {
-    let damage: i32
-    return(x) { x }
-    op fault() { resume(damage) }
+pub service Incident { fn fault(damage: i32) -> i32; }
+pub layer Incident.Simulator: Incident {
+    fn fault(damage: i32) -> i32 { damage }
 }
 
-fn store(tank: linear i32) -> i32 { tank - 1 }
-fn home(tank: linear i32) -> i32 { tank + 2 }
-fn lab(tank: linear i32) -> i32 { tank + 3 }
-fn clinic(tank: linear i32) -> i32 { tank + 4 }
+pub fn store(move tank: Stock) -> i32 { keep(move tank) - 1 }
+pub fn home(move tank: Stock) -> i32 { consume(move tank) + 3 }
+pub fn lab(move tank: Stock) -> i32 { consume(move tank) + 4 }
+pub fn clinic(move tank: Stock) -> i32 { consume(move tank) + 5 }
 
-// scripts/lab.mjs substitutes the two expressions and specializes this function.
-fn response(trigger: i32) -> i32 / {station.Incident} {
-    let fault = perform station.Incident.fault();
-    let tank: linear i32 = 1;
-    if fault == trigger { home(tank) } else { store(tank) }
+pub fn response(trigger: i32, damage: i32) -> i32 needs { Incident } {
+    let fault = Incident.fault(damage)
+    let tank = Stock { amount: 1 }
+    if fault == trigger { home(move tank) } else { store(move tank) }
 }
 
-fn test(pipe: i32, trigger: i32, damage: i32) {
-    let room: i32 = with Simulator { damage: damage } handle { response(trigger) };
-    let net = station.trace(damage, pipe);
-    let mut wasted = 0;
-    let mut missing: i32 = 0;
-    let mut i: i32 = 3;
+pub fn trial(pipe: i32, trigger: i32, damage: i32) needs { std.sys.Stdio } {
+    let room: i32 = provide { Incident.Simulator } { response(trigger, damage) }
+    let net = trace(damage, pipe);
+    let wasted: i32 = 0;
+    let missing: i32 = 0;
+    let i: i32 = 3;
     while i <= 5 {
-        if net.parent[i as usize] < 0 {
+        if net.parent[i.to_u64()] < 0 {
             if room != i { missing = missing * 10 + i; }
         } else if room == i { wasted = 1; }
         i += 1;
     }
     print_int(pipe); field(trigger); field(damage); field(room);
-    field(missing); field(wasted); field((missing == 0 && wasted == 0) as i32);
-    let mut n = 0;
-    while n < 6 { field(net.parent[n as usize]); n += 1; }
+    field(missing); field(wasted); field(bit(missing == 0 && wasted == 0));
+    let n: i32 = 0;
+    while n < 6 { field(net.parent[n.to_u64()]); n += 1; }
     println_str("");
 }
 
-fn field(n: i32) { print_str(" "); print_int(n); }
-
-fn main() -> i32 {
-    let mut pipe = 0;
+pub fn simulation() -> u8 needs { std.sys.Stdio } {
+    let pipe: i32 = 0;
     while pipe <= 3 {
-        let mut trigger = 3;
+        let trigger: i32 = 3;
         while trigger <= 7 {
-            test(pipe, trigger, 0);
-            let mut damage = 3;
+            trial(pipe, trigger, 0);
+            let damage: i32 = 3;
             while damage <= 7 {
-                test(pipe, trigger, damage);
+                trial(pipe, trigger, damage);
                 damage += 1;
             }
             trigger += 1;

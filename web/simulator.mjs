@@ -18,7 +18,7 @@ function evaluatePlan(programs,plan,cases){
   const {pipe,trigger,yes,no}=plan
   const program=programs[''+yes+no]
   const results=cases.map(f=>{
-    if(program.error) return {pass:false,text:'型エラー E0802'}
+    if(program.error) return {pass:false,text:'型エラー use_after_move'}
     const [room,missing,wasted,pass,...parent]=program.runs[''+pipe+trigger+f]
     const reasons=[]
     if(missing) reasons.push([...String(missing)].map(n=>names[n]).join('・')+'が未供給')
@@ -62,7 +62,7 @@ export function simView(sim,programs){
   const rooms=parent && Object.fromEntries([3,4,5].map(n=>[nodes[n],parent[n]>=0?'pipe':room===n?'tank':'missing']))
   const branch=fault===trigger?'一致':'それ以外'
   const action=commands[fault===trigger?yes:no]
-  const status=program.error?'E0802　1本のボンベを同じ分岐で2回使っています。HかLの片方を選び直してください。':
+  const status=program.error?'use_after_move　1本のボンベを同じ分岐で2回使っています。HかLの片方を選び直してください。':
     incidentName(fault)+' → '+branch+' → '+action+'。'+result.text
   const cleared=count===cases.length
   const report=date && submitted?(cleared?'全試験合格！ この日の任務を達成しました。':'未達成。×の故障を選んで作戦を見直しましょう。'):''
@@ -71,7 +71,7 @@ export function simView(sim,programs){
     <button id="sim-fault-${f}" aria-pressed="${fault===f}">${fault===f?'✓ ':''}${incidentName(f)}</button>
     ${comparison.map(({results:r},j)=>`<span class="${r[i].pass?'mint':'danger'}">${labels[j]} ${r[i].pass?'○':'×'} ${r[i].text}</span>`).join('')}</div>`).join('')
   const trace=program.error?'型検査で停止。故障の発生前に、両方の枝を検査します。':
-    `型検査通過。Simulator が fault() を ${fault}（${incidentName(fault)}）で再開。trigger = ${trigger} なので${branch}の枝を実行。ボンベは1本から${room?0:1}本へ。`
+    `型検査通過。Incident.Simulator が ${fault}（${incidentName(fault)}）を返します。trigger = ${trigger} なので${branch}の枝を実行。ボンベは1本から${room?0:1}本へ。`
   const code=program.snippet.replaceAll('&','&amp;').replaceAll('<','&lt;')
   const html=`<div class="row"><div><div class="kicker">BLOOD　/　${date||'SIMULATOR'}</div>
     <h1 tabindex="-1">${date?'デイリーチャレンジ':'故障シミュレーター'}</h1></div><button id="back">問題選択</button></div>
@@ -101,8 +101,8 @@ export function simView(sim,programs){
       <strong class="${cleared?'mint':'danger'}">${report}</strong>`:''}
     <button id="inspect" aria-expanded="${sim.inspect}">Bloodインスペクター ${sim.inspect?'−':'＋'}</button>
     ${sim.inspect?`<div class="stack smallgap"><p>${trace}</p><pre><code>${code}</code></pre>
-      <p>linear は各実行経路で1回だけ使う値です。home は居住区、lab は研究室、clinic は医務室、store は保管です。</p>
-      <p>ビルド時にBloodで検査した関数と結果です。数値は故障の識別番号です。</p></div>`:''}
+      <p>linear struct のボンベを move で渡すと、その枝ではもう渡せません。home は居住区、lab は研究室、clinic は医務室、store は保管です。</p>
+      <p>anomalyco/blood v0.0.25 でビルド時に検査した関数と結果です。数値は故障の識別番号です。</p></div>`:''}
     <button id="seeTrials" class="jump">試験結果へ ↑</button>
     </section></div>`
   return {html,status:[report,status].filter(Boolean).join(" ")}

@@ -128,7 +128,7 @@ function crewScreen(focus){
     ${forecast.map((event,i)=>`<div class="inset" ${turn===i+1?'aria-current="step"':''}>
     <strong>T${i+1}　${i<path.length?crewNames[path[i]]+'を救出':i===path.length?'今回':'予報'}</strong>
     ${[...event].map((id,j)=>`<div class="row"><span>${hazards[j]}・${crewNames[id]}</span><span class="${projected.slice(0,i+1).includes(id)?'mint':''}">${supplies[j]}${projected.slice(0,i+1).includes(id)?' 消費なし':' −1'}</span></div>`).join('')}</div>`).join('')}
-    ${bloodTrace('Schedule · Emergency.alarm()',`警報 ${alarm} は酸素漏れ・過熱・停電の順で ${[...alarm].map(id=>crewNames[id]).join('・')} を指します。settle は救出済みなら残量を維持し、それ以外では1を引きます。`)}
+    ${bloodTrace('alarm_at · settle',`警報 ${alarm} は酸素漏れ・過熱・停電の順で ${[...alarm].map(id=>crewNames[id]).join('・')} を指します。settle は救出済みなら残量を維持し、それ以外では1を引きます。`)}
     <p>3ターン後、救援船が最後の1人を回収します。</p><strong class="gold">${awardText(m)}</strong></aside></div>`,focus,!focus)
   notice.textContent=focus==='crewHint'?(help?'先に救う候補は'+crewNames[hint]:''):focus?feedback:summary
 }
@@ -253,7 +253,7 @@ function rescue(focus,top=false){
     <div class="forecastGrid">${log}</div><button class="jump" id="jumpPlan">配管と修理を選ぶ ↓</button>`}
     <h2 tabindex="-1" id="frame">${view?'記録 T'+view:'初手の予測'}　${faults[damage]}${repaired?' → 修理済み':''}</h2>
     ${board({parent,pipe,rooms,confirmed:!!view},repaired?0:damage)}
-    ${bloodTrace('Repairs · Incident.fault()',`T${view||1} の故障番号 ${damage} を受け取り、${repaired?'電池を使って正常（0）':'故障番号 '+damage+' のまま'}で再開。${tank?names[tank]+'にボンベを1本配分。':'このターンのボンベ使用なし。'}`)}
+    ${bloodTrace('Incident.Repaired · Incident.Simulator',`T${view||1} の故障番号 ${damage} を受け取り、${repaired?'電池を使って正常（0）':'故障番号 '+damage}を返します。${tank?names[tank]+'にボンベを1本配分。':'このターンのボンベ使用なし。'}`)}
     ${view?'<button class="jump" id="jumpReport">作戦結果と記録 ↓</button>':''}
     </section><section class="panel stack" id="controls" tabindex="-1">${view?report:setup}</section></div>`,focus,top)
 }
@@ -464,7 +464,7 @@ function show(focus='',top=false){
     <div class="row"><h2>基地の供給状況</h2><strong class="${s.missing.length?'danger':'mint'}">${3-s.missing.length} / 3 室　供給${editing?'予定':'済み'}</strong></div>
     <ol class="forecast">${level.faults.map((f,i)=>`<li ${i+1===s.turn?'aria-current="step"':''}>${i+1===s.turn?'現在 ':i+1<s.turn?'復旧済み ':''}${i+1}　${faults[f]}</li>`).join('')}</ol>
     ${board(s,level.faults[s.turn-1])}
-    ${bloodTrace('Forecast · Incident.fault()',`故障番号 ${level.faults[s.turn-1]}（${faults[level.faults[s.turn-1]]}）。${s.room?names[s.room]+'へ1本'+(editing?'を仮配分':'使用'):'今回は配分なし'}。残量 ${s.stock} 本。can_win は${s.canWin?'成功できる経路あり':'成功できる経路なし'}。`)}
+    ${bloodTrace('Incident.Simulator · schedule',`故障番号 ${level.faults[s.turn-1]}（${faults[level.faults[s.turn-1]]}）。${s.room?names[s.room]+'へ1本'+(editing?'を仮配分':'使用'):'今回は配分なし'}。残量 ${s.stock} 本。can_win は${s.canWin?'成功できる経路あり':'成功できる経路なし'}。`)}
    </section>
    <section class="panel stack">${editing?plan():result()}
    ${editing?`<button id="hint" class="hint" aria-expanded="${hints>0}">${hints?'ヒントを閉じる':'ヒントを表示'}</button>

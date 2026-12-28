@@ -1,5 +1,7 @@
 # 13　型検査に通る作戦でも救えないのはなぜか
 
+> 旧版の記録（0e4d033以前）。技術評価・コード・診断は同名の別言語に基づきます。現行版は [anomalyco/blood の検証記録](../notes/014-anomalyco.md) を参照してください。
+
 2026-12-28、変更前 ba7a4b3。Linux x86-64、[Blood 3ceccbd](https://github.com/jkindrix/blood/tree/3ceccbd2d0a57d43bf6d45a197fdc90d553eddf2)、LLVM 19、Node.js 24。
 
 ## 背景と選択

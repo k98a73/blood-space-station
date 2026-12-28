@@ -103,7 +103,7 @@ const solutions=drillDeck.map(()=>[])
 let runsChecked=0
 for(const [id,program] of Object.entries(data.lab)){
   if(id.includes('4')){
-    assert.equal(program.error,'E0802')
+    assert.equal(program.error,'use_after_move')
     continue
   }
   for(const [key,[room,lost,wasted,pass,...parent]] of Object.entries(program.runs)){

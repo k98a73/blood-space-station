@@ -1,26 +1,22 @@
-effect Supply {
-    op connected() -> i32;
+namespace oxygen
+
+pub linear struct Tank { pub units: i32 }
+
+pub fn deploy(move tank: Tank) -> i32 {
+    let Tank { units } = tank
+    units - 1
 }
 
-deep handler Circuit for Supply {
-    let online: i32
-    return(x) { x }
-    op connected() { resume(online) }
+pub fn store(move tank: Tank) -> i32 {
+    let Tank { units } = tank
+    units
 }
 
-fn store(tank: linear i32) -> i32 { tank }
-fn deploy(tank: linear i32) -> i32 { tank - 1 }
-
-fn remaining() -> i32 / {Supply} {
-    let connected = perform Supply.connected();
-    let tank: linear i32 = 1;
-    if connected == 1 { store(tank) } else { deploy(tank) }
+pub fn remaining(connected: bool) -> i32 {
+    let tank = Tank { units: 1 }
+    if connected { store(move tank) } else { deploy(move tank) }
 }
 
-fn main() -> i32 {
-    let normal = with Circuit { online: 1 } handle { remaining() };
-    let failed = with Circuit { online: 0 } handle { remaining() };
-    println_int(normal);
-    println_int(failed);
-    if normal == 1 && failed == 0 { 0 } else { 1 }
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${remaining(true)}\n${remaining(false)}\n")?
 }

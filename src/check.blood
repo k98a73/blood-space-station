@@ -1,30 +1,30 @@
-mod station;
+namespace station
 
 // Explore each legal pipe sequence. A room without a path must receive
 // a tank to survive, so there is at most one winning allocation per plan.
-fn explore(g: station.Game, prefix: i32) -> i32 {
-    let mut choice: i32 = 1;
-    let mut wins = 0;
+pub fn explore(g: Game, prefix: i32) -> i32 needs { std.sys.Stdio } {
+    let choice: i32 = 1;
+    let wins: i32 = 0;
     if g.level == 1 { choice = 0; }
     while choice <= 3 {
-        let mut plan = station.edit(g, choice);
+        let plan = edit(g, choice);
         if plan.pipe == choice {
-            let net = station.supply(plan);
-            let mut room: i32 = 3;
+            let net = supply(plan);
+            let room: i32 = 3;
             while room <= 5 {
-                if station.missing(plan, net, room) {
-                    plan = station.edit(plan, room + 1);
+                if missing(plan, net, room) {
+                    plan = edit(plan, room + 1);
                 }
                 room += 1;
             }
-            let result = station.commit(plan);
-            if result.confirmed && station.safe(result) {
+            let result = commit(plan);
+            if result.confirmed && safe(result) {
                 let path = prefix * 10 + choice;
-                if result.turn == station.turns(result.level) {
+                if result.turn == turns(result.level) {
                     println_int(path);
                     wins += 1;
                 } else {
-                    wins += explore(station.advance(result), path);
+                    wins += explore(advance(result), path);
                 }
             }
         }
@@ -33,42 +33,42 @@ fn explore(g: station.Game, prefix: i32) -> i32 {
     wins
 }
 
-fn main() -> i32 {
-    let normal = station.trace(0, 0);
+pub fn check() -> u8 needs { std.sys.Stdio } {
+    let normal = trace(0, 0);
     if normal.parent[3] != 1 || normal.parent[4] != 1 || normal.parent[5] != 2 { return 1; }
-    let loopback = station.trace(1, 1);
+    let loopback = trace(1, 1);
     if loopback.parent[1] != 3 || loopback.parent[4] != 1 { return 2; }
-    let down = station.trace(6, 1);
+    let down = trace(6, 1);
     if down.parent[1] != -1 || down.parent[4] != -1 { return 3; }
 
-    let initial = station.start(2);
-    let invalid = station.commit(initial);
+    let initial = start(2);
+    let invalid = commit(initial);
     if invalid.confirmed { return 4; }
-    let x = station.edit(initial, 1);
-    let full = station.edit(x, 4);
+    let x = edit(initial, 1);
+    let full = edit(x, 4);
     if full.room != 0 { return 5; }
-    let saved = station.edit(x, 5);
-    let changed = station.edit(saved, 2);
-    if changed.stock != 1 || changed.room != 0 || station.safe(changed) { return 6; }
-    let spent = station.commit(station.edit(changed, 4));
-    if !station.safe(spent) || spent.stock != 0 { return 7; }
-    let again = station.commit(spent);
+    let saved = edit(x, 5);
+    let changed = edit(saved, 2);
+    if changed.stock != 1 || changed.room != 0 || safe(changed) { return 6; }
+    let spent = commit(edit(changed, 4));
+    if !safe(spent) || spent.stock != 0 { return 7; }
+    let again = commit(spent);
     if again.stock != 0 || again.turn != 1 { return 8; }
-    let z = station.edit(initial, 3);
-    let failed = station.commit(station.edit(z, 4));
-    if station.safe(failed) { return 9; }
+    let z = edit(initial, 3);
+    let failed = commit(edit(z, 4));
+    if safe(failed) { return 9; }
 
-    let a = station.start(4);
-    let b = station.advance(station.commit(station.edit(a, 1)));
-    let c = station.edit(b, 2);
-    let undo = station.edit(c, 8);
+    let a = start(4);
+    let b = advance(commit(edit(a, 1)));
+    let c = edit(b, 2);
+    let undo = edit(c, 8);
     if undo.pipe != 1 || undo.moves != 1 { return 10; }
-    let d = station.advance(station.commit(station.edit(c, 4)));
-    let locked = station.edit(d, 1);
+    let d = advance(commit(edit(c, 4)));
+    let locked = edit(d, 1);
     if locked.moves != 0 || locked.pipe != 2 || locked.stock != 0 || locked.room != 0 { return 11; }
-    if explore(station.start(1), 0) != 1 { return 12; }
-    if explore(station.start(2), 0) != 2 { return 13; }
-    if explore(station.start(3), 0) != 1 { return 14; }
-    if explore(station.start(4), 0) != 2 { return 15; }
+    if explore(start(1), 0) != 1 { return 12; }
+    if explore(start(2), 0) != 2 { return 13; }
+    if explore(start(3), 0) != 1 { return 14; }
+    if explore(start(4), 0) != 2 { return 15; }
     0
 }
