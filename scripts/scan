@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+scan() {
+  .tools/betterleaks "$@" --config .betterleaks.toml --redact --silent --no-allow-signatures || {
+    echo "Scan failed. Check Betterleaks installation and review changes privately." >&2
+    exit 1
+  }
+}
+case "$1" in
+  staged)
+    dir=$(mktemp -d)
+    trap 'rm -rf "$dir"' EXIT
+    git checkout-index --all --prefix="$dir/"
+    scan fs "$dir"
+    ;;
+  history)
+    scan git . --include commit-messages --include merges
+    if git log --all --format='%ae%n%ce' | grep -Ev '^([^@ ]+@users\.noreply\.github\.com|noreply@github[.]com)$' >/dev/null; then
+      echo "Review author/committer email privacy before sharing history." >&2
+      exit 1
+    fi
+    ;;
+  *) exit 2 ;;
+esac

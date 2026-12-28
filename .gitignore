@@ -1,0 +1,10 @@
+.tools/
+.blood/
+build/
+.env*
+*.pem
+*.key
+*.log
+*.local
+private/
+.DS_Store

@@ -1,0 +1,14 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "personal-email"
+regex = '''(?i)\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b'''
+
+[[rules]]
+id = "jp-mobile"
+regex = '''(?:^|[^0-9])(?:0|\+81[ -]?)[789]0[ -]?[0-9]{4}[ -]?[0-9]{4}\b'''
+
+[[rules]]
+id = "local-home"
+regex = '''(?i)(?:/(?:home|Users)/|[a-z]:\\Users\\)[^/\\\s]+'''

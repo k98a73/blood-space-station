@@ -1,0 +1,26 @@
+effect Supply {
+    op connected() -> i32;
+}
+
+deep handler Circuit for Supply {
+    let online: i32
+    return(x) { x }
+    op connected() { resume(online) }
+}
+
+fn store(tank: linear i32) -> i32 { tank }
+fn deploy(tank: linear i32) -> i32 { tank - 1 }
+
+fn remaining() -> i32 / {Supply} {
+    let connected = perform Supply.connected();
+    let tank: linear i32 = 1;
+    if connected == 1 { store(tank) } else { deploy(tank) }
+}
+
+fn main() -> i32 {
+    let normal = with Circuit { online: 1 } handle { remaining() };
+    let failed = with Circuit { online: 0 } handle { remaining() };
+    println_int(normal);
+    println_int(failed);
+    if normal == 1 && failed == 0 { 0 } else { 1 }
+}

@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+mkdir -p .tools
+case "$(uname -sm)" in
+  "Linux x86_64") arch=x64; hash=08300905d9c526a19712779ba05084a734ed9fdcc633da72a8ec4a708a6ba2ac ;;
+  "Linux aarch64") arch=arm64; hash=8790663ed57553f56aa8b750773c745fc900a5bf88055a224317fea37f096927 ;;
+  *) echo "Install Betterleaks 2.0.3 manually into .tools/betterleaks" >&2; exit 1 ;;
+esac
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+curl -fsSL "https://github.com/betterleaks/betterleaks/releases/download/v2.0.3/betterleaks_2.0.3_linux_$arch.tar.gz" -o "$dir/archive"
+echo "$hash  $dir/archive" | sha256sum -c -
+tar xzf "$dir/archive" -C "$dir" betterleaks
+install -m 755 "$dir/betterleaks" .tools/betterleaks
+.tools/betterleaks config check .betterleaks.toml
