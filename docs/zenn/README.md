@@ -8,5 +8,6 @@
 - [02 予備ボンベ1本の実験と再現手順](notes/002-oxygen.md)
 - [03 実装前にパズルの解を確認する](notes/003-game-design.md)
 - [04 経路表とエフェクトのサイズ制限](notes/004-engine.md)
+- [05 ブラウザで遊ぶために、いつBloodを動かすか](notes/005-browser-design.md)
 
 節目ごとに [テンプレート](TEMPLATE.md) を notes/NNN-topic.md にコピーし、ここに追記する。公開用素材のみに絞り、非公開メモはリポジトリに置かない。記事の公開は別工程。
