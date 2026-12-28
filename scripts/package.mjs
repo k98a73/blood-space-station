@@ -43,6 +43,22 @@ for(const line of readFileSync('build/states.txt','utf8').trim().split('\n')){
   states[id]={id,level,turn,stock,moves,installed,pipe,room,confirmed:!!done,
     phase:phases[phase],parent,rooms,missing,moveCost,spareBlocked:pipe===3 && fault===6,next,disabled}
 }
+// Blood stops each simulation at the first loss. Longer runs also supply
+// the forecast shown before launch.
+data.operations=[0,1,2].map(()=>({forecast:[],plans:{}}))
+for(const line of readFileSync('build/rescue.txt','utf8').trim().split('\n')){
+  const [mission,a,b,change,repair,...values]=line.split(' ').map(Number)
+  const operation=data.operations[mission]
+  const id=[a,b,change,repair].join('')
+  const rank=values.pop(), steps=[]
+  assert(!operation.plans[id] && values.length%10===0)
+  while(values.length){
+    const step=values.splice(0,10)
+    operation.forecast[steps.length]??=step[0]
+    steps.push(step)
+  }
+  operation.plans[id]={rank,steps}
+}
 validate(data,buildId)
 const json=JSON.stringify(data)
 assert(Buffer.byteLength(json)<=256*1024)

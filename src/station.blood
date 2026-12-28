@@ -115,7 +115,7 @@ pub fn edit(g: Game, action: i32) -> Game {
 fn keep(tank: linear i32) -> i32 { tank }
 fn consume(tank: linear i32) -> i32 { tank - 1 }
 
-fn balance(stock: i32, room: i32) -> i32 {
+pub fn balance(stock: i32, room: i32) -> i32 {
     if stock == 0 { return 0; }
     let tank: linear i32 = stock;
     if room == 0 { keep(tank) } else { consume(tank) }

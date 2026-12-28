@@ -31,4 +31,6 @@ sh tests/play.sh
 "$seed" build src/check_states.blood -o build/check_states
 build/check_states > build/states.txt
 grep "plans:" build/states.txt
+"$seed" build src/rescue.blood -o build/rescue
+build/rescue > build/rescue.txt
 node scripts/package.mjs

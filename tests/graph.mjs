@@ -36,3 +36,21 @@ for(const corrupt of [s=>s.parent[1]=1,s=>s.next.commit='unknown',s=>s.phase='un
 }
 assert.throws(()=>validate(data,'wrong-build'))
 console.log('All graph solutions and rejection cases passed')
+
+const counts=data.operations.map(({plans})=>{
+  const totals=[0,0,0]
+  for(const [id,{rank,steps}] of Object.entries(plans)){
+    totals[rank]++
+    let spent=0
+    for(const [i,[,pipe,tank,lost,...parent]] of steps.entries()){
+      if(tank) spent++
+      assert(spent<=1)
+      if(i+1===Number(id[3])) assert(parent.every(n=>n>=0))
+      for(const room of [3,4,5]) assert.equal(parent[room]<0,room===tank||String(lost).includes(String(room)))
+      assert.equal(pipe,Number(id[i+1<Number(id[2])?0:1]))
+    }
+  }
+  return totals
+})
+assert.deepEqual(counts,[[218,11,2],[59,16,9],[229,1,1]])
+console.log('546 rescue plans checked')
