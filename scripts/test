@@ -29,4 +29,6 @@ echo 'Station rules and winning paths passed'
 sh tests/play.sh
 
 "$seed" build src/check_states.blood -o build/check_states
-build/check_states
+build/check_states > build/states.txt
+grep "plans:" build/states.txt
+node scripts/package.mjs

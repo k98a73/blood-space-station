@@ -59,7 +59,7 @@ Bloodの `Supply` が供給状態の問い合わせを定義し、`Circuit` が�
 
 ## セットアップと自動テスト
 
-Linux x86-64、Git、curl、SHA-256が照合できるcoreutils、GCC、LLVM 19（llc-19）が必要です。インストーラーは指定コミットのBloodコンパイラとランタイムをダウンロードし、ハッシュを照合してプロジェクト内の .tools に配置します。
+Linux x86-64、Node.js 22以上、Git、curl、SHA-256が照合できるcoreutils、GCC、LLVM 19（llc-19）が必要です。インストーラーは指定コミットのBloodコンパイラとランタイムをダウンロードし、ハッシュを照合してプロジェクト内の .tools に配置します。
 
 ```sh
 git clone https://github.com/k98a73/blood-space-station.git

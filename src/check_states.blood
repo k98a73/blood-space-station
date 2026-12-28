@@ -17,6 +17,30 @@ fn unpack(k: i32) -> station.Game {
     }
 }
 
+// Emit a compact record for the static browser build. All decisions
+// (including losses and unavailable transitions) come from station.
+fn field(n: i32) {
+    print_str(" ");
+    print_int(n);
+}
+
+fn emit(g: station.Game) {
+    let net = station.supply(g);
+    print_int(key(g));
+    field(station.incident(g.level, g.turn));
+    field(station.turns(g.level));
+    if !g.confirmed { field(0); }
+    else if !station.safe(g) { field(3); }
+    else if g.turn == station.turns(g.level) { field(2); }
+    else { field(1); }
+    if station.rerouted(g) { field(1); } else { field(0); }
+    let mut i: i32 = 0;
+    while i < 6 {
+        field(net.parent[i as usize]);
+        i += 1;
+    }
+}
+
 fn verify(level: i32, plans: i32, results: i32) -> bool {
     let start = station.start(level);
     let mut queue = [0; 64];
@@ -27,6 +51,7 @@ fn verify(level: i32, plans: i32, results: i32) -> bool {
     while cursor < size {
         let current = unpack(queue[cursor as usize]);
         cursor += 1;
+        emit(current);
         if current.confirmed { confirmed += 1; }
         // 1..8 edit, 9 commit, 10 advance (confirmed states only).
         let mut action: i32 = 1;
@@ -43,6 +68,7 @@ fn verify(level: i32, plans: i32, results: i32) -> bool {
             action += 1;
             if next.stock < 0 || next.stock > 1 || next.moves < 0 { return false; }
             let id = key(next);
+            field(id);
             let copy = unpack(id);
             if copy.level != next.level || copy.turn != next.turn ||
                copy.stock != next.stock || copy.moves != next.moves ||
@@ -59,6 +85,7 @@ fn verify(level: i32, plans: i32, results: i32) -> bool {
                 size += 1;
             }
         }
+        println_str("");
     }
     print_int(level);
     print_str("  plans: ");
