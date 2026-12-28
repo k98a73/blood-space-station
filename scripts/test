@@ -17,3 +17,10 @@ if "$seed" check build/double.blood > build/error.txt 2>&1; then
   exit 1
 fi
 grep -F 'E0802' build/error.txt
+
+"$seed" build src/check.blood -o build/check
+build/check > build/solutions.txt
+# 0 = no spare, 1 = X, 2 = Y, 3 = Z. Match solutions, not only counts.
+printf '0\n1\n2\n222\n1122\n1222\n' > build/expected-solutions.txt
+diff -u build/expected-solutions.txt build/solutions.txt
+echo 'Station rules and winning paths passed'

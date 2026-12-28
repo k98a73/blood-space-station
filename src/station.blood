@@ -1,0 +1,144 @@
+// Nodes 0..5: S, A, B, H, L, M. Faults 1..5 break the corresponding
+// ordinary edge. Faults 6 and 7 disable junction A and B respectively.
+effect Incident {
+    op fault() -> i32;
+}
+deep handler Forecast for Incident {
+    let level: i32
+    let turn: i32
+    return(x) { x }
+    op fault() { resume(schedule(level, turn)) }
+}
+
+pub struct Network {
+    pub parent: [i32; 6],
+}
+
+pub fn trace(fault: i32, pipe: i32) -> Network {
+    let left = [0, 0, 1, 1, 2, 2, 4, 1];
+    let right = [1, 2, 3, 4, 5, 3, 5, 5];
+    let mut parent = [0, -1, -1, -1, -1, -1];
+    // Only attach previously unseen rooms. Each pass reaches at least
+    // one more room until the connected component is complete.
+    let mut pass = 0;
+    while pass < 5 {
+        let mut i: i32 = 0;
+        while i < 8 {
+            let a = left[i as usize];
+            let b = right[i as usize];
+            let active = (i < 5 && fault != i + 1) || (i >= 5 && pipe == i - 4);
+            let blocked = fault >= 6 && (a == fault - 5 || b == fault - 5);
+            if active && !blocked {
+                if parent[a as usize] >= 0 && parent[b as usize] < 0 { parent[b as usize] = a; }
+                if parent[b as usize] >= 0 && parent[a as usize] < 0 { parent[a as usize] = b; }
+            }
+            i += 1;
+        }
+        pass += 1;
+    }
+    Network { parent: parent }
+}
+
+pub fn turns(level: i32) -> i32 {
+    if level < 3 { return 1; }
+    level
+}
+
+fn schedule(level: i32, turn: i32) -> i32 {
+    if level == 2 || (level == 4 && turn == 2) { return 6; }
+    if turn == 1 { return 3; }
+    if turn == turns(level) { return 4; }
+    5
+}
+
+pub fn incident(level: i32, turn: i32) -> i32 {
+    with Forecast { level: level, turn: turn } handle { perform Incident.fault() }
+}
+
+// A plan is tentative until commit. Zero means no pipe / no room.
+pub struct Game {
+    pub level: i32,
+    pub turn: i32,
+    pub stock: i32,
+    pub moves: i32,
+    pub installed: i32,
+    pub pipe: i32,
+    pub room: i32,
+    pub confirmed: bool,
+}
+
+pub fn start(level: i32) -> Game {
+    let mut moves = 0;
+    if level == 4 { moves = 1; }
+    Game { level: level, turn: 1, stock: 1, moves: moves, installed: 0, pipe: 0, room: 0, confirmed: false }
+}
+
+pub fn rerouted(g: Game) -> bool {
+    g.installed != 0 && g.pipe != g.installed
+}
+
+pub fn supply(g: Game) -> Network {
+    trace(incident(g.level, g.turn), g.pipe)
+}
+
+pub fn missing(g: Game, net: Network, room: i32) -> bool {
+    net.parent[room as usize] < 0 && g.room != room
+}
+
+pub fn safe(g: Game) -> bool {
+    let net = supply(g);
+    !missing(g, net, 3) && !missing(g, net, 4) && !missing(g, net, 5)
+}
+
+// Commands 1..3 select X/Y/Z, 4..6 assign H/L/M, 7 cancels the tank,
+// 8 resets the plan. Invalid commands leave the plan unchanged.
+pub fn edit(g: Game, action: i32) -> Game {
+    if g.confirmed { return g; }
+    let mut next = g;
+    if action >= 1 && action <= 3 && g.level > 1 {
+        if g.installed == 0 || g.moves > 0 || action == g.installed {
+            if g.pipe != action {
+                next.pipe = action;
+                next.room = 0;
+            }
+        }
+    }
+    if action >= 4 && action <= 6 && g.stock > 0 && g.room == 0 {
+        let net = supply(g);
+        if net.parent[(action - 1) as usize] < 0 { next.room = action - 1; }
+    }
+    if action == 7 || action == 8 { next.room = 0; }
+    if action == 8 { next.pipe = g.installed; }
+    next
+}
+
+fn keep(tank: linear i32) -> i32 { tank }
+fn consume(tank: linear i32) -> i32 { tank - 1 }
+
+fn balance(stock: i32, room: i32) -> i32 {
+    if stock == 0 { return 0; }
+    let tank: linear i32 = stock;
+    if room == 0 { keep(tank) } else { consume(tank) }
+}
+
+// The caller checks safety before advancing. Keep the result visible until
+// an explicit next-turn command, so repeated confirmations cannot skip turns.
+pub fn commit(g: Game) -> Game {
+    if g.confirmed { return g; }
+    let mut result = g;
+    if g.level > 1 && g.pipe == 0 { return g; }
+    if rerouted(g) { result.moves -= 1; }
+    result.installed = g.pipe;
+    result.confirmed = true;
+    result.stock = balance(g.stock, g.room);
+    result
+}
+
+pub fn advance(g: Game) -> Game {
+    if !g.confirmed || !safe(g) || g.turn >= turns(g.level) { return g; }
+    let mut next = g;
+    next.room = 0;
+    next.confirmed = false;
+    next.turn += 1;
+    next
+}
