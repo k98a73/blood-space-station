@@ -120,3 +120,13 @@ dialog p{margin:16px 0}
 .guide.row>div{flex:1 1 320px}
 .guide.blocked{border-left-color:var(--fault)}
 .guide strong{display:block;margin-bottom:8px}
+.crewGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.crewGrid button{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px}
+.stocks{grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.stocks .inset{padding:8px}
+.stocks b{font-size:1.125rem}
+.inset[aria-current]{border-left:solid 8px var(--primary);color:var(--ink)}
+.quarter{display:block;font-weight:400}
+@media(max-width:479px){
+ .crewGrid button svg{display:none}
+}

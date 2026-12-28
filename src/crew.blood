@@ -6,7 +6,7 @@ deep handler Schedule for Emergency {
     let index: i32
     return(x) { x }
     op alarm() {
-        let events = [124,423,123, 142,342,123, 423,324,142];
+        let events = [124,423,123, 132,432,124, 423,324,142];
         resume(events[index as usize])
     }
 }

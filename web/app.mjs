@@ -27,6 +27,97 @@ const ops=[
   ['暗闇の中継区','ボンベを使わずに全室を守る','配管Yは整備中。Bが止まると、Bにつながる配管Xも使えない。'],
   ['最後の夜明け','最終ターンにドローンを出動させて救う','Aが二度停止する。前半と後半で、守るべき部屋が変わる。']
 ]
+const crewRanks=[0,0,0]
+const evacTitles=['外壁の亀裂','冷却系の暴走','日陰軌道']
+const awards=['深呼吸','最後の一滴','消えない灯']
+const supplies=['酸素','水','電力']
+const hazards=['酸素漏れ','過熱','停電']
+const crewNames=['','ソラ','リン','ユウ','カイ']
+const quarters=['','居住区','研究室','医務室','格納庫']
+const crewHelp='毎ターン、災害の前に1人を脱出艇へ。酸素漏れには酸素、過熱には水、停電には電力を各1使います。救出済みの区画は以後も消費ゼロ。残量がちょうど0なら安全です。3回しのぐと救援船が最後の1人を回収します。'
+let evac=null
+const awardText=m=>`★ ${awards[m]} ｜ ${supplies[m]}を1以上残す`
+function crewMenu(){
+  return `<div class="row intro"><h2>クルー救出</h2><strong class="gold">実績 ★ ${crewRanks.filter(n=>n===2).length} / 3</strong></div>
+    <p>災害の前に1人ずつ救出。酸素・水・電力をやりくりして4人を帰還させよう。</p>
+    <div class="menu missions">${evacTitles.map((title,i)=>`<button class="mission" id="evac${i}" style="--accent:var(--spare)">
+    <span><span class="num">CREW 0${i+1}　${['未クリア','✓ 全員帰還','★ 実績獲得'][crewRanks[i]]}</span>
+    <strong>${title}</strong><span class="muted">${awardText(i)}</span></span><span class="arrow" aria-hidden="true">→</span></button>`).join('')}</div>`
+}
+function crewScreen(focus){
+  const {m,path,pick,help}=evac
+  const {forecast,paths}=data.crew[m]
+  const {rank,stock,hint}=paths[path]
+  const turn=rank?path.length:path.length+1
+  const preview=paths[path+pick]
+  const projected=path+pick
+  const alarm=forecast[turn-1]
+  const trapped=!rank && !hint
+  const lost=rank<0
+  const remaining=[1,2,3,4].find(id=>!path.includes(id))
+  const order=[...path].map(id=>crewNames[id]).join(' → ')
+  const deficit=values=>values.flatMap((n,i)=>n<0?[crewNames[alarm[i]]+'の'+supplies[i]]:[]).join('・')
+  const summary=lost?deficit(stock)+'が不足しました。':rank?
+    `${order} の順で脱出。救援船が${crewNames[remaining]}を回収しました。`:
+    trapped?'この順では全員を救えません。救出順を変えましょう。':
+    '毎ターン1人を救出。救出した区画は以後も消費ゼロ。最後の1人は救援船に任せよう。'
+  const feedback=!pick?'1人を選ぶと残量の変化がわかります。':preview.rank<0?
+    deficit(preview.stock)+'が不足し、救出失敗になります。':
+    help && !preview.rank && !preview.hint?'今回は安全ですが、次から全員を救えません。':
+    crewNames[pick]+'を選択。今回の不足はありません。'
+  const rewindButton=path?`<button id="crewUndo" class="${lost||trapped?'primary':'plain'}">${lost||trapped?'救えるターンまで戻る':'1手戻す'}</button>`:''
+  render(`<div class="row"><div><div class="kicker">CREW 0${m+1}　${evacTitles[m]}</div>
+    <h1 tabindex="-1">${lost?'救出失敗':rank?'全員帰還！':'誰を救う？'}　ターン ${turn} / 3</h1></div>
+    <div class="buttons"><button id="crewReset">最初から</button><button id="back">問題選択</button></div></div>
+    <div class="guide ${lost||trapped?'blocked':''}"><p>${summary}</p></div>
+    <div class="game"><section class="panel stack">
+    ${!rank?`<div class="crewGrid">${[1,2,3,4].map(id=>{
+      const saved=path.includes(id), chosen=pick===String(id)
+      const danger=hazards[alarm.indexOf(id)]
+      return `<button id="seat${id}" ${saved?'disabled':'aria-pressed="'+chosen+'"'}><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="19" r="16"/><rect x="8" y="13" width="24" height="14" rx="7"/><path d="M13 18h8M12 33v4h16v-4M20 4v5"/></svg>
+      <span>${chosen||saved?'✓ ':''}${crewNames[id]}<span class="quarter">${quarters[id]}</span>${saved?'救出済み':danger||'異常なし'}</span></button>`
+    }).join('')}</div>`:''}
+    <div class="crewGrid stocks">${supplies.map((name,i)=>`<div class="inset"><strong>${name}</strong><br>
+    <b class="${stock[i]<0||preview?.stock[i]<0?'danger':'mint'}">${stock[i]<0?'不足':stock[i]}${pick?' → '+(preview.stock[i]<0?'不足':preview.stock[i]):''}</b></div>`).join('')}</div>
+    ${rank?`<strong class="gold">${rank===2?'実績獲得！ ':rank===1?'未達成　':''}${awardText(m)}</strong>
+    ${rank>0 && m<2?`<button class="commit" id="evac${m+1}">次の救出へ　${evacTitles[m+1]}</button>`:''}`:
+    `<strong class="${preview?.rank<0?'danger':''}">${feedback}</strong>
+    <button id="crewGo" ${!pick?'disabled':preview.rank<0?'class="danger"':'class="commit"'}>${!pick?'救出する人を選択':preview.rank<0?'不足のまま確定（失敗）':crewNames[pick]+'の救出を確定'}</button>`}
+    ${rewindButton}
+    ${hint?`<button id="crewHint" class="plain">${help?'ヒントを閉じる':'ヒントを見る'}</button>
+    ${help?`<p>${crewNames[hint]}を次に救うと全員帰還の道が残ります。</p>`:''}`:''}
+    </section><aside class="panel stack"><h2>複合災害の予報</h2>
+    <p>該当する人が残っていると、各資源を1消費。選択中の人も救出した場合の予報です。</p>
+    ${forecast.map((event,i)=>`<div class="inset" ${turn===i+1?'aria-current="step"':''}>
+    <strong>T${i+1}　${i<path.length?crewNames[path[i]]+'を救出':i===path.length?'今回':'予報'}</strong>
+    ${[...event].map((id,j)=>`<div class="row"><span>${hazards[j]}・${crewNames[id]}</span><span class="${projected.slice(0,i+1).includes(id)?'mint':''}">${supplies[j]}${projected.slice(0,i+1).includes(id)?' 消費なし':' −1'}</span></div>`).join('')}</div>`).join('')}
+    <p>3ターン後、救援船が最後の1人を回収します。</p><strong class="gold">${awardText(m)}</strong></aside></div>`,focus,!focus)
+  notice.textContent=focus==='crewHint'?(help?'先に救う候補は'+crewNames[hint]:''):focus?feedback:summary
+}
+function crewClick(key){
+  const {m,path,pick}=evac
+  if(key.startsWith('seat')){
+    evac.pick=key.slice(4)
+    return crewScreen(key)
+  }
+  if(key==='crewHint'){
+    evac.help=!evac.help
+    return crewScreen(key)
+  }
+  if(key==='crewUndo'){
+    const {paths}=data.crew[m]
+    do { evac.path=evac.path.slice(0,-1) } while(evac.path && !paths[evac.path].hint)
+  }else if(key==='crewGo' && pick){
+    evac.path=path+pick
+    const {rank}=data.crew[m].paths[evac.path]
+    if(rank>crewRanks[m]){
+      crewRanks[m]=rank
+      saveProgress()
+    }
+  }else if(key==='crewReset') evac.path=''
+  evac.pick=''
+  crewScreen()
+}
 const medals=[0,0,0]
 const progressKey='blood-space-station.progress.v1'
 let storageOK=true,confirming=false
@@ -34,18 +125,19 @@ function restoreProgress(){
   try{
     const raw=localStorage.getItem(progressKey)
     if(!raw) return
-    const {cleared,ranks}=JSON.parse(raw)
+    const {cleared,ranks,crew}=JSON.parse(raw)
     if(Array.isArray(cleared) && cleared.every(n=>[1,2,3,4].includes(n)) &&
        Array.isArray(ranks) && ranks.length===3 && ranks.every(n=>[0,1,2].includes(n))){
       cleared.forEach(n=>done.add(n))
       medals.splice(0,3,...ranks)
+      if(Array.isArray(crew) && crew.length===3 && crew.every(n=>[0,1,2].includes(n))) crewRanks.splice(0,3,...crew)
     }
   }catch{ storageOK=false }
 }
 function saveProgress(){
   try{
-    if(done.size || medals.some(Boolean)){
-      localStorage.setItem(progressKey,JSON.stringify({cleared:[...done],ranks:medals}))
+    if(done.size || medals.some(Boolean) || crewRanks.some(Boolean)){
+      localStorage.setItem(progressKey,JSON.stringify({cleared:[...done],ranks:medals,crew:crewRanks}))
     }else localStorage.removeItem(progressKey)
     storageOK=true
   }catch{ storageOK=false }
@@ -156,6 +248,8 @@ function rescueClick(key){
 }
 
 function menu(focus){
+  if(evac) focus='evac'+evac.m
+  evac=null
   const lastOp=sortie?.m
   sortie=null
   const last=level?.id
@@ -165,7 +259,7 @@ function menu(focus){
     <div class="kicker">ORBITAL RESCUE</div>
     <h1 tabindex="-1">酸素供給を維持せよ</h1>
     <p>救援まで、3つの部屋に酸素を届けよう。<br>使えるボンベは、たった1本。</p>
-    <div class="buttons"><button id="learn" class="commit">遊びながら覚える</button><button id="challenge">救難作戦へ →</button></div>
+    <div class="buttons"><button id="learn" class="commit">遊びながら覚える</button><button id="challenge">救難作戦へ →</button><button id="evacStart">クルー救出へ →</button></div>
   </section>
   <div class="row intro"><h2>基本ミッション</h2>
     <div class="label"><span class="ticks" aria-hidden="true">${data.levels.map(l=>`<i class="${done.has(l.id)?'done':''}"></i>`).join('')}</span>${done.size} / 4 クリア</div>
@@ -176,7 +270,7 @@ function menu(focus){
       <span><span class="num">MISSION ${number(l.id)}${done.has(l.id)?'　✓ 済':''}</span>
       <strong>${esc(l.title)}</strong><span class="muted">${esc(l.difficulty)}　·　${l.faults.length} ターン</span></span>
       <span class="arrow" aria-hidden="true">→</span>
-    </button>`).join('')}</div>${operationsMenu()}${progressPanel()}`,focus || (lastOp!=null?'op'+lastOp:last?'stage'+last:''),!focus)
+    </button>`).join('')}</div>${operationsMenu()}${crewMenu()}${progressPanel()}`,focus || (lastOp!=null?'op'+lastOp:last?'stage'+last:''),!focus)
 }
 function control(key,label,extra=''){
   const reason=s.disabled[key]
@@ -369,6 +463,7 @@ function popup(loss){
   document.querySelector('#detail').innerHTML=loss?
     '<p>'+missingText()+'このまま確定すると救援失敗です。</p>':
     '<p>毎ターン、居住区・研究室・医務室の3室を守ります。故障予定は最初からすべて確認できます。</p><p>酸素源Sにつながる部屋には配管で酸素が届きます。破断した線や停止中の中継区は通れません。</p><p>問題02からは双方向の予備配管を1本選びます。問題04では1回だけ付け替えられます。</p><p>ボンベは1問につき1本。未供給の1室を1ターンだけ守ります。確定前なら選び直せます。</p>'
+  if(evac) document.querySelector('#detail').textContent=crewHelp
   if(sortie) document.querySelector('#detail').textContent=droneHelp
   document.querySelector('#accept').hidden=!loss
   document.querySelector('#close').textContent=loss?(blocked()?'盤面に戻る':'選び直す'):'閉じる'
@@ -398,6 +493,7 @@ app.addEventListener('click',e=>{
     if(key==='confirmErase' && confirming){
       done.clear()
       medals.fill(0)
+      crewRanks.fill(0)
       saveProgress()
     }
     confirming=key==='erase'
@@ -407,6 +503,11 @@ app.addEventListener('click',e=>{
   if(key==='rewind'||key==='rewindMobile') return rewind()
   if(key==='reload') return load()
   if(key==='back') return menu()
+  if(key.startsWith('evac')){
+    evac={m:key==='evacStart'?0:Number(key.slice(4)),path:'',pick:'',help:false}
+    return crewScreen()
+  }
+  if(evac) return crewClick(key)
   if(key==='challenge') return launch(0)
   if(key.startsWith('op')) return launch(Number(key.slice(2)))
   if(sortie) return rescueClick(key)
