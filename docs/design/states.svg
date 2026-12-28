@@ -30,7 +30,7 @@
 <rect x="528" y="312" width="488" height="256" rx="12" fill="#14263A" stroke="none" stroke-width="2"/>
 <text x="552" y="348" font-size="16" fill="#B5C6DB" font-weight="700" text-anchor="start">S3   救援失敗</text>
 <text x="552" y="400" font-size="20" fill="#FF9089" font-weight="700" text-anchor="start">研究室が未供給でした</text>
-<text x="552" y="440" font-size="16" fill="#EFF6FF" font-weight="400" text-anchor="start">A停止中はZを通って酸素を送れません。</text>
+<text x="552" y="440" font-size="16" fill="#EFF6FF" font-weight="400" text-anchor="start">ターン2で医務室に使用済み</text>
 <rect x="552" y="488" width="216" height="48" rx="8" fill="#89BDFF" stroke="#89BDFF" stroke-width="2"/>
 <text x="660.0" y="518" font-size="16" fill="#091521" font-weight="700" text-anchor="middle">再挑戦</text>
 <rect x="776" y="488" width="216" height="48" rx="8" fill="#091521" stroke="#B5C6DB" stroke-width="2"/>
@@ -40,7 +40,7 @@
 <text x="48" y="688" font-size="20" fill="#65E1C1" font-weight="700" text-anchor="start">救援到着！</text>
 <text x="48" y="728" font-size="16" fill="#EFF6FF" font-weight="400" text-anchor="start">問題02クリア。達成済み 2 / 4 問。</text>
 <rect x="48" y="776" width="216" height="48" rx="8" fill="#89BDFF" stroke="#89BDFF" stroke-width="2"/>
-<text x="156.0" y="806" font-size="16" fill="#091521" font-weight="700" text-anchor="middle">問題選択</text>
+<text x="156.0" y="806" font-size="16" fill="#091521" font-weight="700" text-anchor="middle">問題03へ進む</text>
 <rect x="272" y="776" width="216" height="48" rx="8" fill="#091521" stroke="#B5C6DB" stroke-width="2"/>
 <text x="380.0" y="806" font-size="16" fill="#B5C6DB" font-weight="700" text-anchor="middle">再挑戦</text>
 <rect x="528" y="600" width="488" height="256" rx="12" fill="#14263A" stroke="none" stroke-width="2"/>

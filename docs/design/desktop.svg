@@ -48,8 +48,8 @@
 <text x="56" y="688" font-size="16" fill="#B5C6DB" font-weight="400" text-anchor="start">予備配管を変更すると、ボンベの仮配分が解除されます。</text>
 <rect x="552" y="560" width="160" height="48" rx="8" fill="#091521" stroke="#89BDFF" stroke-width="2"/>
 <text x="632.0" y="590" font-size="16" fill="#89BDFF" font-weight="700" text-anchor="middle">ヒントを表示</text>
-<text x="800" y="176" font-size="18" fill="#EFF6FF" font-weight="700" text-anchor="start">予備配管</text>
-<text x="800" y="208" font-size="16" fill="#B5C6DB" font-weight="400" text-anchor="start">初回設置　付け替え 0 回</text>
+<text x="800" y="176" font-size="18" fill="#EFF6FF" font-weight="700" text-anchor="start">A 停止　全3室に供給予定</text>
+<text x="800" y="208" font-size="16" fill="#B5C6DB" font-weight="400" text-anchor="start">予備配管　付け替え残り 0 回</text>
 <rect x="800" y="224" width="312" height="48" rx="8" fill="#E2CBFF" stroke="#E2CBFF" stroke-width="2"/>
 <text x="956.0" y="254" font-size="16" fill="#091521" font-weight="700" text-anchor="middle">✓ X　B–H</text>
 <rect x="800" y="280" width="312" height="48" rx="8" fill="#091521" stroke="#89BDFF" stroke-width="2"/>

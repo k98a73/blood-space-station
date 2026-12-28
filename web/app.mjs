@@ -6,7 +6,7 @@ const dialog=document.querySelector('dialog')
 const notice=document.querySelector('#notice')
 const esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const done=new Set()
-let data,level,s,previous,hints=0,revision=0,request=0
+let data,level,s,previous,tankUse,hints=0,revision=0,request=0
 const number=n=>String(n).padStart(2,'0')
 const icons=[
  '<path d="M6 24h10l5-14 7 28 5-14h9"/><circle cx="24" cy="24" r="21" stroke-dasharray="50 16" transform="rotate(22 24 24)"/>',
@@ -24,7 +24,7 @@ function render(html,focus,top=false){
 }
 function menu(){
   const last=level?.id
-  s=previous=level=null
+  s=previous=level=tankUse=null
   notice.textContent=''
   render(`<section class="hero">
     <div class="kicker">ORBITAL RESCUE</div>
@@ -49,10 +49,20 @@ function control(key,label,extra=''){
   return `<button class="row" id="${key}" ${selectable?'aria-pressed="'+selected+'"':''} ${reason&&!selected?'disabled':''}>
   ${selected?'✓ ':''}${label}<span>${extra||reasons[reason]||''}</span></button>`
 }
+function tankNote(){
+  return tankUse ? `<p class="gold">ターン${tankUse.turn}で${names[tankUse.room]}に使用済み</p>` : ''
+}
+function releaseText(){
+  return previous?.phase==='plan' && previous.room && !s.room && previous.pipe!==s.pipe
+    ? names[previous.room]+'への仮配分を解除しました。' : ''
+}
 function plan(){
-
   const reserve=s.room!==0
   return `<h2>供給プラン</h2>
+   <p class="inset" id="supply">${faults[level.faults[s.turn-1]]}　${s.missing.length
+     ? '<span class="danger">未供給　'+s.missing.map(k=>names[nodes.indexOf(k)]).join('・')+'</span>'
+     : '<span class="mint">全3室に供給予定</span>'}
+     ${releaseText()?'<br>'+releaseText():''}</p>
    ${s.level===1?'':`<div class="stack smallgap"><h3>予備配管</h3>
      <p>設置済み ${s.installed?'-XYZ'[s.installed]:'なし'}　付け替え残り ${s.moves} 回</p>
      ${['X','Y','Z'].map((k,i)=>control(k,k+'　'+pipes[i+1],k==='Z'&&level.faults[s.turn-1]===6?'A停止中':'')).join('')}
@@ -60,6 +70,7 @@ function plan(){
      ${s.moveCost?'<p class="violet">確定時に付け替えを1回使います。</p>':''}
      </div><hr>`}
    <div class="stack smallgap"><h3>ボンベ　残り ${s.stock} 本</h3>
+     ${tankNote()}
      ${reserve?`<p class="gold">${names[s.room]}に仮配分中　確定後 0 本</p>
       <button id="undo">配分を取り消す</button>${s.level>1?'<p>配管変更で仮配分を解除します。</p>':''}`:
       ['H','L','M'].map((k,i)=>control(k,k+'　'+names[i+3],s.next[k]?'配分する':'')).join('')}
@@ -69,12 +80,19 @@ function plan(){
    <button class="commit" id="commit" ${s.next.commit?'':'disabled'}>ターンを確定</button>
    <button class="plain" id="reset" ${s.next.reset?'':'disabled'}>仮選択をリセット</button></div>`
 }
+function nextMission(){
+  if(s.phase!=='won') return
+  return data.levels.find(l=>l.id>level.id && !done.has(l.id)) || data.levels.find(l=>!done.has(l.id))
+}
 function result(){
+  const next=nextMission()
   const lost=s.phase==='lost', won=s.phase==='won'
   return `<h2 tabindex="-1" id="result" class="${lost?'danger':'mint'}">${lost?'救援失敗':won?'救援到着！':'全室供給成功'}</h2>
     ${s.next.advance?'<button id="advance" class="primary">次のターン</button>':''}
     <p>${lost?missingText():won?(done.size===4?'全4問クリア！':done.size+' / 4 問クリア'):'次の故障　'+faults[level.faults[s.turn]]}</p>
-    <p>ボンベ使用 ${s.room?1:0} 本　残り ${s.stock} 本<br>付け替え ${previous.moveCost} 回　残り ${s.moves} 回</p>
+    ${next?`<button id="nextMission" class="primary">問題${number(next.id)}へ進む</button>`:''}
+    <p>今ターンのボンベ使用 ${s.room?1:0} 本　残り ${s.stock} 本<br>付け替え ${previous.moveCost} 回　残り ${s.moves} 回</p>
+    ${tankNote()}
     <button id="retry">再挑戦</button><button id="back">問題選択</button>`
 }
 function missingText(){
@@ -99,7 +117,7 @@ function show(focus='',top=false){
 function start(){
   hints=0
   s=data.states[level.startId]
-  previous=null
+  previous=tankUse=null
   notice.textContent=''
   show('',true)
 }
@@ -107,6 +125,7 @@ function move(key){
   if(!s.next[key]) return
   previous=s
   s=data.states[s.next[key]]
+  if(key==='commit' && s.room) tankUse={turn:s.turn,room:s.room}
   const released=previous.room&&!s.room
   let focus=key
   if(key==='commit') focus='result'
@@ -116,7 +135,7 @@ function move(key){
   else if(key==='reset') focus=s.level===1?'H':'XYZ'[Math.max(0,s.pipe-1)]
   show(focus,key==='advance')
   notice.textContent=s.confirmed?'':[
-    released && key!=='advance'?'仮配分を解除。':'',
+    released && key!=='advance'?(releaseText()||'仮配分を解除。'):'',
     s.room?names[s.room]+'に仮配分。確定後0本。':'',
     s.missing.length?missingText():'全室に供給予定。'
   ].join('')
@@ -154,6 +173,10 @@ app.addEventListener('click',e=>{
   if(key==='reload') return load()
   if(key.startsWith('stage')){
     level=data.levels[Number(key.slice(5))-1]
+    return start()
+  }
+  if(key==='nextMission'){
+    level=nextMission()
     return start()
   }
   if(key==='back') return menu()
