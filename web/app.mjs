@@ -1,4 +1,5 @@
-import {validate, faults, nodes, reasons} from './contract-BUILD.mjs'
+import {newSim,simAction,simView,simHelp} from './simulator-BUILD.mjs'
+import {validate,drillDate, faults, nodes, reasons} from './contract-BUILD.mjs'
 import {board,names,pipes} from './board-BUILD.mjs'
 const build='BUILD'
 const app=document.querySelector('#app')
@@ -16,17 +17,53 @@ const icons=[
 ]
 function render(html,focus,top=false){
   revision++
+  const inspecting=app.querySelector('#bloodTrace')?.open
   app.innerHTML=html
+  const trace=app.querySelector('#bloodTrace')
+  if(trace && inspecting) trace.open=true
   if(top) window.scrollTo(0,0)
   const target=document.getElementById(focus)||app.querySelector('h1')
   target.focus({preventScroll:top})
   if(top && target.getBoundingClientRect().bottom>innerHeight) target.scrollIntoView({block:'center'})
+}
+function bloodTrace(effect,description){
+  return `<details class="inset" id="bloodTrace"><summary>Bloodインスペクター</summary>
+    <strong class="mint">${effect}</strong><p>${description}</p></details>`
 }
 const ops=[
   ['途絶える通信','配管を一度も替えずに救援を待つ','後半は研究室への配管が連続で破断。繰り返し壊れる経路を探そう。'],
   ['暗闇の中継区','ボンベを使わずに全室を守る','配管Yは整備中。Bが止まると、Bにつながる配管Xも使えない。'],
   ['最後の夜明け','最終ターンにドローンを出動させて救う','Aが二度停止する。前半と後半で、守るべき部屋が変わる。']
 ]
+let sim=null
+const dailyWins=new Set()
+function simMenu(){
+  const {date}=drillDate(Date.now())
+  return `<div class="row intro"><h2>Blood 実験室</h2><strong class="gold">デイリー達成 ${dailyWins.size} 日</strong></div>
+    <div class="menu missions">
+    <button class="mission" id="simulate" style="--accent:var(--primary)"><span><span class="num">SIMULATOR</span>
+    <strong>故障シミュレーター</strong><span class="muted">作戦の分岐比較・Bloodインスペクター</span></span><span class="arrow" aria-hidden="true">→</span></button>
+    <button class="mission" id="daily" style="--accent:var(--tank)"><span><span class="num">${date}　${dailyWins.has(date)?'✓ 達成':'未達成'}</span>
+    <strong>デイリーチャレンジ</strong><span class="muted">1つの作戦で今日の故障をすべて乗り切ろう</span></span><span class="arrow" aria-hidden="true">→</span></button>
+    </div>`
+}
+function simulateClick(key){
+  if(key==='seeEditor'||key==='seeTrials'){
+    const goal=document.getElementById(key==='seeEditor'?'editor':'trials')
+    goal.focus()
+    goal.scrollIntoView()
+    return
+  }
+  const start=key==='simulate'||key==='daily'
+  if(start) sim=newSim(key==='daily')
+  else if(simAction(sim,key,data.lab)){
+    dailyWins.add(sim.date)
+    saveProgress()
+  }
+  const {html,status}=simView(sim,data.lab)
+  render(html,start?'':key,start)
+  notice.textContent=status
+}
 const crewRanks=[0,0,0]
 const evacTitles=['外壁の亀裂','冷却系の暴走','日陰軌道']
 const awards=['深呼吸','最後の一滴','消えない灯']
@@ -91,6 +128,7 @@ function crewScreen(focus){
     ${forecast.map((event,i)=>`<div class="inset" ${turn===i+1?'aria-current="step"':''}>
     <strong>T${i+1}　${i<path.length?crewNames[path[i]]+'を救出':i===path.length?'今回':'予報'}</strong>
     ${[...event].map((id,j)=>`<div class="row"><span>${hazards[j]}・${crewNames[id]}</span><span class="${projected.slice(0,i+1).includes(id)?'mint':''}">${supplies[j]}${projected.slice(0,i+1).includes(id)?' 消費なし':' −1'}</span></div>`).join('')}</div>`).join('')}
+    ${bloodTrace('Schedule · Emergency.alarm()',`警報 ${alarm} は酸素漏れ・過熱・停電の順で ${[...alarm].map(id=>crewNames[id]).join('・')} を指します。settle は救出済みなら残量を維持し、それ以外では1を引きます。`)}
     <p>3ターン後、救援船が最後の1人を回収します。</p><strong class="gold">${awardText(m)}</strong></aside></div>`,focus,!focus)
   notice.textContent=focus==='crewHint'?(help?'先に救う候補は'+crewNames[hint]:''):focus?feedback:summary
 }
@@ -125,9 +163,10 @@ function restoreProgress(){
   try{
     const raw=localStorage.getItem(progressKey)
     if(!raw) return
-    const {cleared,ranks,crew}=JSON.parse(raw)
+    const {cleared,ranks,crew,days}=JSON.parse(raw)
     if(Array.isArray(cleared) && cleared.every(n=>[1,2,3,4].includes(n)) &&
        Array.isArray(ranks) && ranks.length===3 && ranks.every(n=>[0,1,2].includes(n))){
+      if(Array.isArray(days) && days.every(d=>typeof d==='string' && /^\d{4}-\d{2}-\d{2}$/.test(d))) days.forEach(d=>dailyWins.add(d))
       cleared.forEach(n=>done.add(n))
       medals.splice(0,3,...ranks)
       if(Array.isArray(crew) && crew.length===3 && crew.every(n=>[0,1,2].includes(n))) crewRanks.splice(0,3,...crew)
@@ -136,8 +175,8 @@ function restoreProgress(){
 }
 function saveProgress(){
   try{
-    if(done.size || medals.some(Boolean) || crewRanks.some(Boolean)){
-      localStorage.setItem(progressKey,JSON.stringify({cleared:[...done],ranks:medals,crew:crewRanks}))
+    if(dailyWins.size || done.size || medals.some(Boolean) || crewRanks.some(Boolean)){
+      localStorage.setItem(progressKey,JSON.stringify({cleared:[...done],ranks:medals,crew:crewRanks,days:[...dailyWins]}))
     }else localStorage.removeItem(progressKey)
     storageOK=true
   }catch{ storageOK=false }
@@ -214,6 +253,7 @@ function rescue(focus,top=false){
     <div class="forecastGrid">${log}</div><button class="jump" id="jumpPlan">配管と修理を選ぶ ↓</button>`}
     <h2 tabindex="-1" id="frame">${view?'記録 T'+view:'初手の予測'}　${faults[damage]}${repaired?' → 修理済み':''}</h2>
     ${board({parent,pipe,rooms,confirmed:!!view},repaired?0:damage)}
+    ${bloodTrace('Repairs · Incident.fault()',`T${view||1} の故障番号 ${damage} を受け取り、${repaired?'電池を使って正常（0）':'故障番号 '+damage+' のまま'}で再開。${tank?names[tank]+'にボンベを1本配分。':'このターンのボンベ使用なし。'}`)}
     ${view?'<button class="jump" id="jumpReport">作戦結果と記録 ↓</button>':''}
     </section><section class="panel stack" id="controls" tabindex="-1">${view?report:setup}</section></div>`,focus,top)
 }
@@ -248,6 +288,8 @@ function rescueClick(key){
 }
 
 function menu(focus){
+  if(sim) focus=sim.date?'daily':'simulate'
+  sim=null
   if(evac) focus='evac'+evac.m
   evac=null
   const lastOp=sortie?.m
@@ -261,6 +303,7 @@ function menu(focus){
     <p>救援まで、3つの部屋に酸素を届けよう。<br>使えるボンベは、たった1本。</p>
     <div class="buttons"><button id="learn" class="commit">遊びながら覚える</button><button id="challenge">救難作戦へ →</button><button id="evacStart">クルー救出へ →</button></div>
   </section>
+  ${simMenu()}
   <div class="row intro"><h2>基本ミッション</h2>
     <div class="label"><span class="ticks" aria-hidden="true">${data.levels.map(l=>`<i class="${done.has(l.id)?'done':''}"></i>`).join('')}</span>${done.size} / 4 クリア</div>
   </div>
@@ -421,6 +464,7 @@ function show(focus='',top=false){
     <div class="row"><h2>基地の供給状況</h2><strong class="${s.missing.length?'danger':'mint'}">${3-s.missing.length} / 3 室　供給${editing?'予定':'済み'}</strong></div>
     <ol class="forecast">${level.faults.map((f,i)=>`<li ${i+1===s.turn?'aria-current="step"':''}>${i+1===s.turn?'現在 ':i+1<s.turn?'復旧済み ':''}${i+1}　${faults[f]}</li>`).join('')}</ol>
     ${board(s,level.faults[s.turn-1])}
+    ${bloodTrace('Forecast · Incident.fault()',`故障番号 ${level.faults[s.turn-1]}（${faults[level.faults[s.turn-1]]}）。${s.room?names[s.room]+'へ1本'+(editing?'を仮配分':'使用'):'今回は配分なし'}。残量 ${s.stock} 本。can_win は${s.canWin?'成功できる経路あり':'成功できる経路なし'}。`)}
    </section>
    <section class="panel stack">${editing?plan():result()}
    ${editing?`<button id="hint" class="hint" aria-expanded="${hints>0}">${hints?'ヒントを閉じる':'ヒントを表示'}</button>
@@ -463,6 +507,7 @@ function popup(loss){
   document.querySelector('#detail').innerHTML=loss?
     '<p>'+missingText()+'このまま確定すると救援失敗です。</p>':
     '<p>毎ターン、居住区・研究室・医務室の3室を守ります。故障予定は最初からすべて確認できます。</p><p>酸素源Sにつながる部屋には配管で酸素が届きます。破断した線や停止中の中継区は通れません。</p><p>問題02からは双方向の予備配管を1本選びます。問題04では1回だけ付け替えられます。</p><p>ボンベは1問につき1本。未供給の1室を1ターンだけ守ります。確定前なら選び直せます。</p>'
+  if(sim) document.querySelector('#detail').textContent=simHelp
   if(evac) document.querySelector('#detail').textContent=crewHelp
   if(sortie) document.querySelector('#detail').textContent=droneHelp
   document.querySelector('#accept').hidden=!loss
@@ -491,6 +536,7 @@ app.addEventListener('click',e=>{
   lastKey=action
   if(key==='erase'||key==='confirmErase'||key==='cancelErase'){
     if(key==='confirmErase' && confirming){
+      dailyWins.clear()
       done.clear()
       medals.fill(0)
       crewRanks.fill(0)
@@ -503,6 +549,7 @@ app.addEventListener('click',e=>{
   if(key==='rewind'||key==='rewindMobile') return rewind()
   if(key==='reload') return load()
   if(key==='back') return menu()
+  if(sim || key==='simulate' || key==='daily') return simulateClick(key)
   if(key.startsWith('evac')){
     evac={m:key==='evacStart'?0:Number(key.slice(4)),path:'',pick:'',help:false}
     return crewScreen()

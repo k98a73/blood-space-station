@@ -80,7 +80,7 @@ writeFileSync('build/web/station-'+buildId+'.json',json)
 console.log(Object.keys(states).length,'states,',Buffer.byteLength(json),'bytes')
 execFileSync(process.execPath,['tests/graph.mjs',resolve('build/web/station-'+buildId+'.json')],{stdio:'inherit'})
 
-for (const filename of ['app.mjs','contract.mjs','board.mjs','index.html','orbit.svg','style.css']){
+for (const filename of ['app.mjs','contract.mjs','board.mjs','simulator.mjs','index.html','orbit.svg','style.css']){
   const target=filename==='index.html' ? filename : filename.replace('.', '-'+buildId+'.')
   const content=readFileSync('web/'+filename,'utf8').replaceAll('BUILD',buildId)
     .replaceAll('orbit.svg','orbit-'+buildId+'.svg')
@@ -88,11 +88,11 @@ for (const filename of ['app.mjs','contract.mjs','board.mjs','index.html','orbit
 }
 
 // Also ship one portable file for readers without a local HTTP server.
-// The three first-party modules have no external imports or shared bindings.
+// The first-party modules have no external imports or shared bindings.
 const read=file=>readFileSync('web/'+file,'utf8')
 const illustration=Buffer.from(read('orbit.svg')).toString('base64')
 const style=read('style.css').replaceAll('./orbit.svg','data:image/svg+xml;base64,'+illustration)
-const js=['contract.mjs','board.mjs','app.mjs'].map(file=>
+const js=['contract.mjs','board.mjs','simulator.mjs','app.mjs'].map(file=>
   read(file).replace(/^import .*$/gm,'').replace(/^export /gm,'')
 ).join('\n').replaceAll('BUILD',buildId)
 const offline=read('index.html')
