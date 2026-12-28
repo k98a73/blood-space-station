@@ -59,6 +59,18 @@ for(const line of readFileSync('build/rescue.txt','utf8').trim().split('\n')){
   }
   operation.plans[id]={rank,steps}
 }
+data.crew=Array.from({length:3},()=>({forecast:[],paths:{}}))
+for(const line of readFileSync('build/crew.txt','utf8').trim().split('\n')){
+  const [stage,path,air,water,power,alarm,rank,hint]=line.split(' ').map(Number)
+  const {forecast,paths}=data.crew[stage]
+  const key=path?String(path):''
+  assert(!paths[key])
+  if(alarm){
+    forecast[key.length]??=String(alarm)
+    assert.equal(forecast[key.length],String(alarm))
+  }
+  paths[key]={stock:[air,water,power],rank,hint}
+}
 validate(data,buildId)
 const json=JSON.stringify(data)
 assert(Buffer.byteLength(json)<=256*1024)

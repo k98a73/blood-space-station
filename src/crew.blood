@@ -1,0 +1,65 @@
+// Each digit identifies an affected crew member: leak, heat, blackout.
+effect Emergency {
+    op alarm() -> i32;
+}
+deep handler Schedule for Emergency {
+    let index: i32
+    return(x) { x }
+    op alarm() {
+        let events = [124,423,123, 142,342,123, 423,324,142];
+        resume(events[index as usize])
+    }
+}
+
+fn aboard(path: i32, id: i32) -> bool {
+    path % 10 == id || path / 10 % 10 == id || path / 100 == id
+}
+
+fn consume(stock: linear i32) -> i32 { stock - 1 }
+fn preserve(stock: linear i32) -> i32 { stock }
+
+// A negative balance records unmet demand and ends this branch.
+fn settle(stock: i32, path: i32, target: i32) -> i32 {
+    let unit: linear i32 = stock;
+    if aboard(path, target) { preserve(unit) } else { consume(unit) }
+}
+
+fn field(n: i32) { print_int(n); print_str(" "); }
+
+// Emit in postorder so each decision can carry a viable hint, if any.
+fn explore(stage: i32, turn: i32, path: i32, air: i32, water: i32, power: i32) -> bool {
+    let mut rank = 0;
+    let mut hint = 0;
+    let mut alarm = 0;
+    if air < 0 || water < 0 || power < 0 {
+        rank = -1;
+    } else if turn == 3 {
+        rank = 1;
+        if (stage == 0 && air > 0) || (stage == 1 && water > 0) ||
+           (stage == 2 && power > 0) { rank = 2; }
+    } else {
+        alarm = with Schedule { index: stage * 3 + turn } handle { perform Emergency.alarm() };
+        let mut id = 1;
+        while id <= 4 {
+            if !aboard(path, id) {
+                let next = path * 10 + id;
+                let safe = explore(stage, turn + 1, next,
+                    settle(air, next, alarm / 100),
+                    settle(water, next, alarm / 10 % 10),
+                    settle(power, next, alarm % 10));
+                if safe && hint == 0 { hint = id; }
+            }
+            id += 1;
+        }
+    }
+    field(stage); field(path); field(air); field(water); field(power);
+    field(alarm); field(rank); println_int(hint);
+    rank > 0 || hint > 0
+}
+
+fn main() -> i32 {
+    explore(0, 0, 0, 2, 2, 2);
+    explore(1, 0, 0, 2, 1, 2);
+    explore(2, 0, 0, 1, 1, 2);
+    0
+}

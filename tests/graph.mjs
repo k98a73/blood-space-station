@@ -66,3 +66,35 @@ do {
 } while(before!==winning.size)
 for(const s of Object.values(states)) assert.equal(s.canWin,winning.has(s.id),s.id)
 console.log('Winning continuations verified for all 95 states')
+
+// Independently replay all 24 rescue orders per stage, including early losses.
+for(const [stage,{paths,forecast}] of data.crew.entries()){
+  const seen=new Set()
+  let wins=0,stars=0
+  function replay(path,stock){
+    seen.add(path)
+    const state=paths[path]
+    assert.deepEqual(state.stock,stock)
+    if(Math.min(...stock)<0) return assert.equal(state.rank,-1)
+    if(path.length===3){
+      const bonus=Number(stock[stage]>0)
+      assert.equal(state.rank,1+bonus)
+      wins++
+      stars+=bonus
+      return
+    }
+    assert.equal(state.rank,0)
+    for(const id of '1234'){
+      if(path.includes(id)) continue
+      const next=path+id
+      replay(next,stock.map((n,i)=>n-Number(!next.includes(forecast[path.length][i]))))
+    }
+  }
+  replay('',[[2,2,2],[2,1,2],[1,1,2]][stage])
+  assert.equal(seen.size,Object.keys(paths).length)
+  assert.deepEqual([wins,stars],[[12,4],[6,2],[2,1]][stage])
+  console.log('Crew',stage+1,seen.size,'states',wins,'wins',stars,'stars')
+}
+const brokenCrew=structuredClone(data)
+brokenCrew.crew[0].paths['14'].hint=2
+assert.throws(()=>validate(brokenCrew,buildId))

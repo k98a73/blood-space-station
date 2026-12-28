@@ -15,6 +15,21 @@ export function validate(data, build) {
   const {schemaVersion, buildId, levels, states} = data
   requireValid(schemaVersion === 1 && buildId === build && levels.length === 4)
   requireValid(Object.keys(states).length === 95)
+  requireValid(data.crew?.length===3)
+  for(const {forecast,paths} of data.crew){
+    requireValid(forecast.length===3 && forecast.every(x=>typeof x==='string' && /^[1-4]{3}$/.test(x)))
+    function visitCrew(path){
+      const {stock,rank,hint}=paths[path]
+      requireValid(stock.length===3 && stock.every(n=>Number.isInteger(n) && n>=-1 && n<=2))
+      requireValid([-1,0,1,2].includes(rank) && [0,1,2,3,4].includes(hint))
+      requireValid(stock.some(n=>n<0)?rank===-1:path.length===3?rank>0:rank===0)
+      if(rank!==0) return rank>0
+      const viable=[1,2,3,4].filter(id=>!path.includes(id) && visitCrew(path+id))
+      requireValid(viable.length?viable.includes(hint):hint===0)
+      return !!hint
+    }
+    requireValid(visitCrew(''))
+  }
   requireValid(data.operations?.length===3)
   data.operations.forEach(({forecast,plans},m)=>{
     requireValid(forecast.length===6 && forecast.every(f=>Number.isInteger(f) && f>=3 && f<=7))

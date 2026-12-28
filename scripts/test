@@ -33,4 +33,6 @@ build/check_states > build/states.txt
 grep "plans:" build/states.txt
 "$seed" build src/rescue.blood -o build/rescue
 build/rescue > build/rescue.txt
+"$seed" build src/crew.blood -o build/crew
+build/crew > build/crew.txt
 node scripts/package.mjs
