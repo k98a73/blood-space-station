@@ -13,6 +13,7 @@
 - [07 正しい判定を間違って描画した話](notes/007-web.md)
 - [08 タップが消えた原因と失敗から学べる表示](notes/008-playtest.md)
 - [09 修理ドローンと546通りの計画](notes/009-rescue.md)
+- [10 ボンベ0本から勝てるかをBloodで判定する](notes/010-rewind.md)
 
 [記事下書き](draft.md)
 

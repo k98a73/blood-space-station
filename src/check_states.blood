@@ -24,9 +24,39 @@ fn field(n: i32) {
     print_int(n);
 }
 
+// Reset only tentative edits. Each recursive call advances one turn.
+// With one tank, any surviving plan must cover every disconnected room.
+fn can_win(g: station.Game) -> bool {
+    if g.confirmed {
+        if !station.safe(g) { return false; }
+        if g.turn == station.turns(g.level) { return true; }
+        return can_win(station.advance(g));
+    }
+    let base = station.edit(g, 8);
+    let mut pipe: i32 = 1;
+    if g.level == 1 { pipe = 0; }
+    while pipe <= 3 {
+        let mut plan = station.edit(base, pipe);
+        if plan.pipe == pipe {
+            let net = station.supply(plan);
+            let mut room: i32 = 3;
+            while room <= 5 {
+                if station.missing(plan, net, room) {
+                    plan = station.edit(plan, room + 1);
+                }
+                room += 1;
+            }
+            if can_win(station.commit(plan)) { return true; }
+        }
+        pipe += 1;
+    }
+    false
+}
+
 fn emit(g: station.Game) {
     let net = station.supply(g);
     print_int(key(g));
+    field(can_win(g) as i32);
     field(station.incident(g.level, g.turn));
     field(station.turns(g.level));
     if !g.confirmed { field(0); }

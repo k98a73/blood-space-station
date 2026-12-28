@@ -19,7 +19,7 @@ const data={schemaVersion:1,buildId,levels,states}
 // A self-loop means a disabled control. Supply and outcomes are never simulated here.
 for(const line of readFileSync('build/states.txt','utf8').trim().split('\n')){
   if(line.includes('plans:')) continue
-  const [packed,fault,count,phase,moveCost,...rest]=line.split(' ').map(Number)
+  const [packed,canWin,fault,count,phase,moveCost,...rest]=line.split(' ').map(Number)
   const [level,turn,stock,moves,installed,pipe,room,done]=String(packed).split('').map(Number)
   const id=key(packed), parent=rest.slice(0,6)
   const l=levels[level-1]
@@ -40,7 +40,7 @@ for(const line of readFileSync('build/states.txt','utf8').trim().split('\n')){
     else if(i<6) disabled[a]=!stock?'empty':rooms[a]==='pipe'?'supplied':'reserved'
     else disabled[a]=i===8?'choosePipe':'unchanged'
   })
-  states[id]={id,level,turn,stock,moves,installed,pipe,room,confirmed:!!done,
+  states[id]={id,canWin:!!canWin,level,turn,stock,moves,installed,pipe,room,confirmed:!!done,
     phase:phases[phase],parent,rooms,missing,moveCost,spareBlocked:pipe===3 && fault===6,next,disabled}
 }
 // Blood stops each simulation at the first loss. Longer runs also supply

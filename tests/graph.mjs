@@ -54,3 +54,15 @@ const counts=data.operations.map(({plans})=>{
 })
 assert.deepEqual(counts,[[218,11,2],[59,16,9],[229,1,1]])
 console.log('546 rescue plans checked')
+
+// Independent backward traversal, including cycles caused by undo and reset.
+const winning=new Set(Object.keys(states).filter(id=>states[id].phase==='won'))
+let before
+do {
+  before=winning.size
+  for(const s of Object.values(states)){
+    if(Object.values(s.next).some(id=>winning.has(id))) winning.add(s.id)
+  }
+} while(before!==winning.size)
+for(const s of Object.values(states)) assert.equal(s.canWin,winning.has(s.id),s.id)
+console.log('Winning continuations verified for all 95 states')

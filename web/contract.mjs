@@ -39,6 +39,7 @@ export function validate(data, build) {
   })
   for (const [id,s] of Object.entries(states)) {
     requireValid(/^[1-4]-[1-4]-[01]-[01]-[0-3]-[0-3]-[0345]-[01]$/.test(id))
+    requireValid(typeof s.canWin==='boolean')
     requireValid(s.id===id && id===[s.level,s.turn,s.stock,s.moves,s.installed,s.pipe,s.room,+s.confirmed].join('-'))
     requireValid(s.turn <= levels[s.level-1].faults.length && phases.includes(s.phase))
     requireValid(s.confirmed === (s.phase!=='plan') && [0,1].includes(s.moveCost))
