@@ -2,7 +2,15 @@
 set -eu
 cd "$(git rev-parse --show-toplevel)"
 scan() {
-  .tools/betterleaks "$@" --config .betterleaks.toml --redact --silent --no-allow-signatures || {
+  bin=.tools/betterleaks
+  if [ "$(uname -s)" = Darwin ] && [ "$(uname -m)" = arm64 ]; then
+    bin=.tools/darwin-arm64/betterleaks
+  fi
+  if [ ! -x "$bin" ]; then
+    echo "Betterleaks not found at $bin. Install it as described in README.md." >&2
+    exit 1
+  fi
+  "$bin" "$@" --config .betterleaks.toml --redact --silent --no-allow-signatures || {
     echo "Scan failed. Check Betterleaks installation and review changes privately." >&2
     exit 1
   }

@@ -37,6 +37,43 @@ fn route(net: station.Network, room: i32) {
     node(room);
 }
 
+fn room_name(room: i32) {
+    if room == 3 { print_str("H 居住区"); }
+    if room == 4 { print_str("L 研究室"); }
+    if room == 5 { print_str("M 医務室"); }
+}
+
+// Lists the rooms that have no supply, e.g. "H 居住区・L 研究室".
+fn print_missing(g: station.Game) {
+    let net = station.supply(g);
+    let mut r: i32 = 3;
+    let mut first = true;
+    while r <= 5 {
+        if station.missing(g, net, r) {
+            if !first { print_str("・"); }
+            room_name(r);
+            first = false;
+        }
+        r += 1;
+    }
+}
+
+// Returns the first unsolved mission after the current one, wrapping around,
+// or 0 when every mission is solved. Matches the browser's next-mission rule.
+fn next_unsolved(level: i32, cleared: [bool; 4]) -> i32 {
+    let mut i: i32 = level + 1;
+    while i <= 4 {
+        if !cleared[(i - 1) as usize] { return i; }
+        i += 1;
+    }
+    i = 1;
+    while i <= 4 {
+        if !cleared[(i - 1) as usize] { return i; }
+        i += 1;
+    }
+    0
+}
+
 fn pipe_name(pipe: i32) {
     if pipe == 0 { print_str("なし"); }
     if pipe == 1 { print_str("X (B-H)"); }
@@ -167,7 +204,9 @@ fn main() -> i32 {
             println_str("ボンベ    H 居住区   L 研究室   M 医務室");
             println_str("U 配分取消   C 仮選択リセット   T 確定   ? ヒント");
         } else if !station.safe(g) {
-            println_str("救援失敗  未供給の部屋があります。");
+            print_str("救援失敗  未供給の部屋 ");
+            print_missing(g);
+            println_str("");
         } else if g.turn == station.turns(g.level) {
             println_str("救援到着  クリア！");
             if !cleared[(g.level - 1) as usize] {
@@ -175,6 +214,7 @@ fn main() -> i32 {
                 total += 1;
             }
             if total == 4 { println_str("全4問クリア！"); }
+            if next_unsolved(g.level, cleared) != 0 { println_str("N 次の未クリア問題へ"); }
         } else {
             println_str("全室供給成功  N 次のターン");
         }
@@ -184,7 +224,27 @@ fn main() -> i32 {
         if key == 'B' as i32 { menu = true; continue; }
         if key == 'R' as i32 { g = station.start(g.level); more = false; continue; }
         if g.confirmed {
-            if key == 'N' as i32 { g = station.advance(g); }
+            let next = next_unsolved(g.level, cleared);
+            if key == 'N' as i32 && station.safe(g) {
+                if g.turn < station.turns(g.level) {
+                    g = station.advance(g);
+                } else if next != 0 {
+                    g = station.start(next);
+                    more = false;
+                } else {
+                    println_str("未クリアの問題はありません。");
+                }
+            } else if !station.safe(g) {
+                println_str("救援失敗のため編集できません。R で再挑戦、B で問題選択");
+            } else if g.turn == station.turns(g.level) {
+                if next != 0 {
+                    println_str("クリア済みのため編集できません。R で再挑戦、N で次の未クリア問題へ");
+                } else {
+                    println_str("クリア済みのため編集できません。R で再挑戦");
+                }
+            } else {
+                println_str("確定済みのため編集できません。N で次のターンへ進みます。");
+            }
             continue;
         }
         if key == '?' as i32 { hint(g.level, more); more = true; continue; }
@@ -195,12 +255,7 @@ fn main() -> i32 {
             }
             if !station.safe(g) {
                 print_str("未供給の部屋 ");
-                let net = station.supply(g);
-                let mut r: i32 = 3;
-                while r <= 5 {
-                    if station.missing(g, net, r) { node(r); print_str(" "); }
-                    r += 1;
-                }
+                print_missing(g);
                 println_str("\nF このまま確定して敗北   その他 選び直す");
                 let confirm = command();
                 if confirm == 'Q' as i32 { return 0; }

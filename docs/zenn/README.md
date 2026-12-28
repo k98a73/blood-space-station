@@ -14,6 +14,7 @@
 - [08 タップが消えた原因と失敗から学べる表示](notes/008-playtest.md)
 - [09 修理ドローンと546通りの計画](notes/009-rescue.md)
 - [10 ボンベ0本から勝てるかをBloodで判定する](notes/010-rewind.md)
+- [11 端末版で失敗後の操作が無反応に見えた話](notes/011-terminal-fixes.md)
 
 [記事下書き](draft.md)
 
