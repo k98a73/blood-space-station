@@ -11,5 +11,6 @@
 - [05 ブラウザで遊ぶために、いつBloodを動かすか](notes/005-browser-design.md)
 - [06 色の意味を画面間で保つ](notes/006-design.md)
 - [07 正しい判定を間違って描画した話](notes/007-web.md)
+- [08 タップが消えた原因と失敗から学べる表示](notes/008-playtest.md)
 
 節目ごとに [テンプレート](TEMPLATE.md) を notes/NNN-topic.md にコピーし、ここに追記する。公開用素材のみに絞り、非公開メモはリポジトリに置かない。記事の公開は別工程。

@@ -143,10 +143,14 @@ document.querySelector('#accept').onclick=()=>{
 document.addEventListener('keydown',e=>{
   if(e.repeat && ['Enter',' '].includes(e.key)) e.preventDefault()
 })
+let lastKey=null
 app.addEventListener('click',e=>{
   const btn=e.target.closest('button')
-  if(!btn || btn.disabled || dialog.open || e.detail>1) return
+  if(!btn || btn.disabled || dialog.open) return
   const key=btn.id
+  // A tap on a different button can still have detail > 1 on touch screens.
+  if(e.detail>1 && (key===lastKey || (lastKey==='commit' && key==='advance'))) return
+  lastKey=key
   if(key==='reload') return load()
   if(key.startsWith('stage')){
     level=data.levels[Number(key.slice(5))-1]

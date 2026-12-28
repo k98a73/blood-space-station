@@ -47,6 +47,16 @@ Test keyboard navigation, visible focus, contrast, zoom, narrow and wide layouts
 and non-color cues for faults. Review the entire UI for inconsistencies and
 record any remaining limitations with the evidence in the Zenn notes.
 
+## Playtest before shipping
+
+For gameplay and UI changes, play the affected missions before and after the
+change. Use desktop keyboard controls and a narrow touch viewport. Include a
+failed attempt, recovery and a successful run. Review what players can see at
+each decision, focus behavior and the clarity of feedback. Turn reproducible
+issues into regression tests. Update README.md, relevant specifications and
+the Zenn notes in the same change. Record browser versions, inputs and remaining
+limitations. Distinguish emulation from physical devices and human playtests.
+
 ## Trunk-based development
 
 - Keep main runnable. Sync with origin/main before starting and before integrating.
