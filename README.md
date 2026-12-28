@@ -100,4 +100,4 @@ Gitの名前は公開用の別名、メールはGitHubのSettings → Emailsで�
 
 個人開発　[k98a73](https://github.com/k98a73) ／ [不具合報告・提案](https://github.com/k98a73/blood-space-station/issues)
 
-このリポジトリ独自のコードと文書のライセンスは未設定です。[Blood](https://github.com/jkindrix/blood) と [Betterleaks](https://github.com/betterleaks/betterleaks) にはそれぞれのライセンスが適用されます。
+このリポジトリ独自のコードと文書には [MIT License](LICENSE) が適用されます。[Blood](https://github.com/jkindrix/blood) と [Betterleaks](https://github.com/betterleaks/betterleaks) にはそれぞれのライセンスが適用されます。
