@@ -1,0 +1,64 @@
+namespace station
+
+@derive(Copy)
+pub struct Shortage { pub rooms: i32 }
+
+@derive(Copy)
+pub struct Allocation {
+    pub room: i32,
+    pub remaining: i32,
+    pub missing: i32,
+}
+
+// Encode isolated rooms in H/L/M order, as in the simulator.
+priv fn destination(net: Network) -> i32 fails { Shortage } {
+    let rooms: i32 = 0
+    let i: i32 = 3
+    while i <= 5 {
+        if net.parent[i.to_u64()] < 0 { rooms = rooms * 10 + i }
+        i += 1
+    }
+    if rooms >= 10 { fail Shortage { rooms } }
+    rooms
+}
+
+// Each trial starts with one tank. Reject an impossible plan before dispatch.
+pub fn allocate(pipe: i32, damage: i32) -> Allocation needs { Incident }
+    ensures { r => (r.room == 0 && r.remaining == 1) ||
+                   (r.room >= 3 && r.room <= 5 && r.remaining == 0 && r.missing == 0) }
+{
+    let net = trace(Incident.fault(damage), pipe)
+    let tank = Stock { amount: 1 }
+    let room = destination(net) catch {
+        Shortage { rooms } => {
+            return Allocation { room: 0, remaining: keep(move tank), missing: rooms }
+        }
+    }
+    let remaining = if room == 0 { keep(move tank) } else { consume(move tank) }
+    Allocation { room, remaining, missing: 0 }
+}
+
+pub fn audit() -> u8 needs { std.sys.Stdio } {
+    let faults: Vec<i32> = [0, 3, 4, 5, 6, 7]
+    let pipe: i32 = 0
+    while pipe <= 3 {
+        for damage in faults {
+            let result = provide { Incident.Simulator } { allocate(pipe, damage) }
+            println_str("$pipe $damage ${result.room} ${result.remaining} ${result.missing}")
+        }
+        pipe += 1
+    }
+    0
+}
+
+test "repair changes reachability before dispatch" {
+    let broken = provide { Incident.Simulator } { allocate(1, 6) }
+    assert broken.room == 4 && broken.remaining == 0 && broken.missing == 0
+    let repaired = provide { Incident.Repaired } { allocate(1, 6) }
+    assert repaired.room == 0 && repaired.remaining == 1 && repaired.missing == 0
+}
+
+test "two isolated rooms reject dispatch and preserve the tank" {
+    let result = provide { Incident.Simulator } { allocate(0, 6) }
+    assert result.room == 0 && result.remaining == 1 && result.missing == 34
+}

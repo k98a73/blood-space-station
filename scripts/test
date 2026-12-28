@@ -26,3 +26,4 @@ build/play rescue > build/rescue.txt
 build/play crew > build/crew.txt
 node scripts/lab.mjs
 node scripts/package.mjs
+node tests/audit.mjs

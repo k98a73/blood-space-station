@@ -9,6 +9,7 @@ pub fn main() -> u8 {
         if args[0] == "rescue" { return rescue() }
         if args[0] == "crew" { return crew() }
         if args[0] == "simulation" { return simulation() }
+        if args[0] == "audit" { return audit() }
         1
     }
 }

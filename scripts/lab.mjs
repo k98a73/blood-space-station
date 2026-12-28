@@ -17,18 +17,30 @@ const programs={}
 const valid=[]
 const calls=[]
 const source=cwd+'/main.blood'
+function reject(program, diagnostic) {
+  assert.notEqual(program, base)
+  writeFileSync(source,program+'\npub fn main() -> u8 { provide { std.sys.Host } { simulation() } }\n')
+  const check=spawnSync('blood',['check'],{cwd,encoding:'utf8'})
+  const output=check.stderr+check.stdout
+  assert.equal(check.status,1,output)
+  assert.match(output,diagnostic)
+  assert.doesNotMatch(output,/panic|crash|internal compiler error/i)
+}
+
+// Keep these compiler experiments separate from the browser's 25 policies.
+reject(base.replace(branch, '{ 0 } else { store(move tank) }'),
+  /linear_not_consumed: linear value .tank./)
+reject(base.replace('provide { Incident.Simulator } { response(trigger, damage) }', 'response(trigger, damage)'),
+  /service_wiring: .*Incident/)
+console.log('linear_not_consumed and service_wiring confirmed')
+
 for(const [a,left] of expressions.entries()) for(const [b,right] of expressions.entries()){
   const code=template.replace(branch,'{ '+left+' } else { '+right+' }')
   const id=''+a+b
   const snippet=code.slice(0,code.indexOf('\npub fn trial(')).trim()
   writeFileSync('build/response'+id+'.blood',helpers+code)
   if(a===4 || b===4){
-    writeFileSync(source,helpers+code+'\npub fn main() -> u8 { provide { std.sys.Host } { simulation() } }\n')
-    const check=spawnSync('blood',['check'],{cwd,encoding:'utf8'})
-    const output=check.stderr+check.stdout
-    assert.equal(check.status,1,output)
-    assert.match(output,/use_after_move: use of moved value .tank./)
-    assert.doesNotMatch(output,/panic|crash|internal compiler error/i)
+    reject(helpers+code, /use_after_move: use of moved value .tank./)
     programs[id]={snippet,error:'use_after_move'}
     continue
   }
