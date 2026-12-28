@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+rev=3ceccbd2d0a57d43bf6d45a197fdc90d553eddf2
+base="https://raw.githubusercontent.com/jkindrix/blood/$rev/bootstrap"
+mkdir -p .tools/blood
+cd .tools/blood
+curl -fsSL --retry 3 "$base/seed" -o seed.download
+curl -fsSL --retry 3 "$base/libblood_runtime_blood.a" -o runtime.download
+sha256sum -c - <<'HASHES'
+ad7067b6cb3024abcdb5f7c6b1dd121839690b82f2645e1a1051a260145ca822  seed.download
+b46bfbc68f268cec4dd4fd26ea4fe9772cf435adc4cfe4d52c75d0a9ffe91ae0  runtime.download
+HASHES
+chmod +x seed.download
+mv seed.download seed
+mv runtime.download libblood_runtime_blood.a

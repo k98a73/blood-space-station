@@ -21,3 +21,7 @@ sed 's/deploy(tank) }/deploy(tank) + deploy(tank) }/' examples/oxygen.blood > bu
 正常版は順に 1 と 0 を出力し終了コード0。供給状態は Circuit ハンドラから取得し、その後で線形値を作った。同じ分岐に2回目の消費を足すと、型検査が E0802（linear value used more than once）で失敗した。片方を取り除けば再び通る。
 
 線形型が追跡したのは一つの束縛の使用回数。別々に同じIDを発行するバグや、配管の到達判定は検出しない。次は「使用数＋残数＝初期数」と孤立区画の集合を別々にテストする。[既知の制約](https://github.com/jkindrix/blood/blob/3ceccbd2d0a57d43bf6d45a197fdc90d553eddf2/docs/KNOWN_LIMITATIONS.md)も記事公開時に再確認する。
+
+## 自動テストへの移行
+
+毎回手でコードを書き換えると失敗例を再現しにくい。そこで [scripts/install-blood](../../../scripts/install-blood) で検証済みリビジョンのバイナリ2点を取得し、SHA-256を照合する。[scripts/test](../../../scripts/test) は実行結果を行単位で比較し、作業用コピーに二重使用を挿入して検査する。実測では正常版が 1、0 を出力し、変更版は E0802 で失敗した。単にコンパイラが異常終了しただけでは合格しない。関数名や分岐を変えるときは置換箇所も確認する。

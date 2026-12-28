@@ -1,0 +1,19 @@
+name: Blood
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  oxygen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          if ! command -v llc-19; then
+            sudo apt-get update
+            sudo apt-get install -y llvm-19
+          fi
+      - run: scripts/install-blood
+      - run: scripts/test

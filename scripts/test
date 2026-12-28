@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+export BLOOD_RUST_RUNTIME="$PWD/.tools/blood/libblood_runtime_blood.a"
+export LLC=llc-19 CLANG=gcc
+mkdir -p build
+export HOME="$PWD/build"
+seed=.tools/blood/seed
+"$seed" build examples/oxygen.blood -o build/oxygen
+build/oxygen > build/result.txt
+printf '1\n0\n' > build/expected.txt
+diff -u build/expected.txt build/result.txt
+cat build/result.txt
+sed 's/deploy(tank) }/deploy(tank) + deploy(tank) }/' examples/oxygen.blood > build/double.blood
+if "$seed" check build/double.blood > build/error.txt 2>&1; then
+  echo 'Double use unexpectedly accepted' >&2
+  exit 1
+fi
+grep -F 'E0802' build/error.txt
