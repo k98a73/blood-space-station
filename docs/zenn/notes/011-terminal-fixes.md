@@ -66,7 +66,7 @@ tmux で `./build/play` を起動し、80×60 の端末で流れを確認した�
 - 関連コード：[play.blood](../../../src/play.blood)、[play.sh](../../../tests/play.sh)
 - 比較の参照元：[ゲーム仕様書](../../game-spec.md)、[ブラウザ版の次の問題の処理](../../../web/app.mjs)
 - 入力はゲーム内の架空の操作だけを使い、外部の情報は含めない。
-- Blood の固定版は [README のセットアップ](../../../README.md)の記載（jkindrix/blood の 3ceccbd2d0a57d43bf6d45a197fdc90d553eddf2）。
+- Blood の固定版は [README のセットアップ](../../../README.md)の記載。
 
 - [ ] 個人情報・秘密情報・画像の背景とメタデータを確認した
 - [ ] 読者が手順を再現できることを確認した

@@ -10,7 +10,7 @@
 
 ## 再現手順
 
-Linux x86-64、Node.js 24、LLVM 19、[Bloodの固定版](https://github.com/jkindrix/blood/tree/3ceccbd2d0a57d43bf6d45a197fdc90d553eddf2)。[セットアップ](../../../README.md)後に `scripts/test` と `node tests/browser.cjs` を実行。
+Linux x86-64、Node.js 24、LLVM 19、Bloodの固定版。[セットアップ](../../../README.md)後に `scripts/test` と `node tests/browser.cjs` を実行。
 
 単一HTMLを390×760 CSS px、タッチ有効のChromiumで開き、01、02をクリア。03はXで開始し2ターン目に医務室に配分して最終ターンで敗北。再挑戦でYと居住区を選んでクリアし、一覧から04を選ぶ。
 

@@ -6,7 +6,7 @@
 
 ## 失敗と変更
 
-[初期実験](002-oxygen.md)と同じLinux x86-64、LLVM 19、Blood 3ceccbd で、6個の i32 を含む Network をハンドラから返すと E0806 が出た。型検査は通るが、コード生成時に24バイトの戻り値が上限8バイトを超える。再現するには incident のハンドラ内で trace を呼び、その結果を直接返す形にする。
+[初期実験](002-oxygen.md)と同じLinux x86-64、LLVM 19 で、6個の i32 を含む Network をハンドラから返すと E0806 が出た。型検査は通るが、コード生成時に24バイトの戻り値が上限8バイトを超える。再現するには incident のハンドラ内で trace を呼び、その結果を直接返す形にする。リポジトリの固定版は anomalyco/blood v0.0.25（release tarball、SHA-256 は scripts/install-blood に記載の値）。この測定は旧版で行い、anomalyco/blood v0.0.25 での再現は未実施。
 
 [実装](../../../src/station.blood)では Forecast が故障番号だけを返し、経路表はその外で作る。ボンベの仮選択中は残数を減らさず、確定時だけ線形値を保管か使用に渡す。確定の重複防止は状態の検査が担う。
 

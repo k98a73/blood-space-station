@@ -2,7 +2,7 @@
 
 > 旧版の記録（0e4d033以前）。技術評価・コード・診断は同名の別言語に基づきます。現行版は [anomalyco/blood の検証記録](../notes/014-anomalyco.md) を参照してください。
 
-2026-12-28、変更前 e2a7275。Linux x86-64、Blood 3ceccbd、LLVM 19、Node.js 24。基本問題の解答を含む。
+2026-12-28、変更前 e2a7275。Linux x86-64、LLVM 19、Node.js 24。リポジトリの固定版は anomalyco/blood v0.0.25（release tarball、SHA-256 は scripts/install-blood に記載の値）。この測定は旧版で行い、anomalyco/blood v0.0.25 での再現は未実施。基本問題の解答を含む。
 
 ## 背景と選択
 
@@ -16,7 +16,7 @@ READMEのセットアップ後に scripts/test を実行。[生成器](../../../
 
 ## 限界と記事素材
 
-canWin は仮選択を変更してよい場合の判定。今の仮選択で確定してよいかは確定先を参照する。選択履歴は同じ状態に合流するため、戻り先は試行中に別途保持する。[Bloodの固定版](https://github.com/jkindrix/blood/tree/3ceccbd2d0a57d43bf6d45a197fdc90d553eddf2)を使用。
+canWin は仮選択を変更してよい場合の判定。今の仮選択で確定してよいかは確定先を参照する。選択履歴は同じ状態に合流するため、戻り先は試行中に別途保持する。Bloodの固定版を使用。
 
 ## 操作と表示の再確認
 

@@ -10,7 +10,7 @@
 
 ## 再現手順
 
-Linux x86-64、[Blood 3ceccbd](https://github.com/jkindrix/blood/tree/3ceccbd2d0a57d43bf6d45a197fdc90d553eddf2)、LLVM 19、Node.js 24。READMEに従い scripts/test。生成された build/crew.txt はステージ（0始まり）、救出順、酸素、水、電力、次の災害、評価、ヒント。区画番号は居住区、研究室、医務室、格納庫の順で1〜4。
+Linux x86-64、LLVM 19、Node.js 24。リポジトリの固定版は anomalyco/blood v0.0.25（release tarball、SHA-256 は scripts/install-blood に記載の値）。この測定は旧版で行い、anomalyco/blood v0.0.25 での再現は未実施。READMEに従い scripts/test。生成された build/crew.txt はステージ（0始まり）、救出順、酸素、水、電力、次の災害、評価、ヒント。区画番号は居住区、研究室、医務室、格納庫の順で1〜4。
 
 ## 期待と実測
 

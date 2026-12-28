@@ -16,7 +16,7 @@
 
 ## 設計レビューでの再計測
 
-Linux x86-64、LLVM 19、Blood 3ceccbd で scripts/test を実行した。[状態探索テスト](../../../src/check_states.blood)で実際の station モジュールの edit、commit、advance を呼ぶ。出力は順に編集中と確定後で、2＋2、10＋7、14＋12、26＋22。全95件は見積もりと一致した。JSONの生成量と読み込み速度は未計測。
+Linux x86-64、LLVM 19 で scripts/test を実行した。リポジトリの固定版は anomalyco/blood v0.0.25（release tarball、SHA-256 は scripts/install-blood に記載の値）。この測定は旧版で行い、anomalyco/blood v0.0.25 での再現は未実施。[状態探索テスト](../../../src/check_states.blood)で実際の station モジュールの edit、commit、advance を呼ぶ。出力は順に編集中と確定後で、2＋2、10＋7、14＋12、26＋22。全95件は見積もりと一致した。JSONの生成量と読み込み速度は未計測。
 
 試作時、Gameを直接配列に入れて探索すると問題02で付け替え残数が負になった。原因は未特定。現行ルールでは8項目が各1桁に収まるので、探索用の一時キーを整数にし、取り出した各値が元の状態と一致するかも検査した。問題ごとの上限は64件で、超えるとテストを失敗させる。問題数や資源数を増やす際には桁数も見直す。
 

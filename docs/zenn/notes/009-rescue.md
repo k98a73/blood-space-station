@@ -2,7 +2,7 @@
 
 > 旧版の記録（0e4d033以前）。技術評価・コード・診断は同名の別言語に基づきます。現行版は [anomalyco/blood の検証記録](../notes/014-anomalyco.md) を参照してください。
 
-対象は374799cからの拡張。Linux x86-64、Blood 3ceccbd、LLVM 19、Node.js 24で検証。
+対象は374799cからの拡張。Linux x86-64、LLVM 19、Node.js 24で検証。リポジトリの固定版は anomalyco/blood v0.0.25（release tarball、SHA-256 は scripts/install-blood に記載の値）。この測定は旧版で行い、anomalyco/blood v0.0.25 での再現は未実施。
 
 ## 背景と選択
 
@@ -24,7 +24,7 @@ READMEの手順で scripts/test を実行し、build/rescue.txt を確認する�
 
 ## 限界と記事素材
 
-計画の候補を増やすと配信データが大きくなる。今回の3作戦では基本問題込みのJSONは92,771バイト。難易度の感じ方は未評価。[Bloodの固定版](https://github.com/jkindrix/blood/tree/3ceccbd2d0a57d43bf6d45a197fdc90d553eddf2)と上記の自作コードを参照。
+計画の候補を増やすと配信データが大きくなる。今回の3作戦では基本問題込みのJSONは92,771バイト。難易度の感じ方は未評価。Bloodの固定版と上記の自作コードを参照。
 
 ## 操作の検証
 

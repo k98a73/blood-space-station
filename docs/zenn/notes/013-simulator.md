@@ -2,7 +2,7 @@
 
 > 旧版の記録（0e4d033以前）。技術評価・コード・診断は同名の別言語に基づきます。現行版は [anomalyco/blood の検証記録](../notes/014-anomalyco.md) を参照してください。
 
-2026-12-28、変更前 ba7a4b3。Linux x86-64、[Blood 3ceccbd](https://github.com/jkindrix/blood/tree/3ceccbd2d0a57d43bf6d45a197fdc90d553eddf2)、LLVM 19、Node.js 24。
+2026-12-28、変更前 ba7a4b3。Linux x86-64、LLVM 19、Node.js 24。リポジトリの固定版は anomalyco/blood v0.0.25（release tarball、SHA-256 は scripts/install-blood に記載の値）。この測定は旧版で行い、anomalyco/blood v0.0.25 での再現は未実施。
 
 ## 背景と選択
 

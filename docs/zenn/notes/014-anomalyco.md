@@ -4,7 +4,7 @@
 
 ## 背景と選択
 
-初期調査で同名の別プロジェクト jkindrix/blood を選んでいた。01〜13のコード・実装制約・診断を anomalyco/blood の特性として引用できない。テーマとゲームルールは維持し、端末版、生成器、検査、記事の例を移植した。選定当時の採点は変更せず、現行版での実現性を実装と実測で示す。
+初期調査で、anomalyco/blood と同名の別プロジェクトを選んでいた。01〜13のコード・実装制約・診断を anomalyco/blood の特性として引用できない。テーマとゲームルールは維持し、端末版、生成器、検査、記事の例を移植した。選定当時の採点は変更せず、現行版での実現性を実装と実測で示す。
 
 [公式スキル](https://github.com/anomalyco/blood/blob/v0.0.25/skills/blood/SKILL.md)と[リリース](https://github.com/anomalyco/blood/releases/tag/v0.0.25)を参照。pre-alpha のため[インストーラー](../../../scripts/install-blood)でLinux x86-64の配布物とSHA-256を固定した。ブラウザでは従来と同じくビルド時の判定を使用する。Wasmへの移行は今回の対象外。
 
