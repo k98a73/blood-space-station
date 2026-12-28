@@ -1,0 +1,225 @@
+mod station;
+
+bridge "C" Console {
+    fn getchar() -> i32;
+}
+
+// Accept exactly one ASCII command per line. EOF is a clean quit.
+fn command() -> i32 {
+    println_str("入力（1文字 + Enter）");
+    let mut key = 0;
+    let mut c = Console.getchar();
+    while c >= 0 && c != 10 {
+        if c != 32 && c != 13 && c != 9 {
+            if key == 0 { key = c; } else { key = -1; }
+        }
+        c = Console.getchar();
+    }
+    if c < 0 && key == 0 { return 'Q' as i32; }
+    if key >= 97 && key <= 122 { return key - 32; }
+    key
+}
+
+fn node(id: i32) {
+    if id == 0 { print_str("S"); }
+    if id == 1 { print_str("A"); }
+    if id == 2 { print_str("B"); }
+    if id == 3 { print_str("H"); }
+    if id == 4 { print_str("L"); }
+    if id == 5 { print_str("M"); }
+}
+
+fn route(net: station.Network, room: i32) {
+    if room != 0 {
+        route(net, net.parent[room as usize]);
+        print_str(" → ");
+    }
+    node(room);
+}
+
+fn pipe_name(pipe: i32) {
+    if pipe == 0 { print_str("なし"); }
+    if pipe == 1 { print_str("X (B-H)"); }
+    if pipe == 2 { print_str("Y (L-M)"); }
+    if pipe == 3 { print_str("Z (A-M)"); }
+}
+
+fn forecast(g: station.Game) {
+    let mut t = 1;
+    while t <= station.turns(g.level) {
+        if t == g.turn { print_str("> "); } else { print_str("  "); }
+        print_int(t);
+        let fault = station.incident(g.level, t);
+        if fault == 3 { println_str("  A-H 破断"); }
+        if fault == 4 { println_str("  A-L 破断"); }
+        if fault == 5 { println_str("  B-M 破断"); }
+        if fault == 6 { println_str("  A 停止（接続する全配管が無効）"); }
+        t += 1;
+    }
+}
+
+fn board(g: station.Game) {
+    print_str("\n問題 0");
+    print_int(g.level);
+    print_str("  ターン ");
+    print_int(g.turn);
+    print_str("/");
+    println_int(station.turns(g.level));
+    println_str("H ─ A ─ L    S 酸素源");
+    println_str("    │        A・B 中継区");
+    println_str("    S");
+    println_str("    │");
+    println_str("    B ─ M");
+    forecast(g);
+    print_str("設置済み ");
+    pipe_name(g.installed);
+    print_str("  付け替え残り ");
+    println_int(g.moves);
+    print_str("ボンベ残り ");
+    println_int(g.stock);
+    if !g.confirmed {
+        print_str("仮接続 ");
+        pipe_name(g.pipe);
+        if station.rerouted(g) { print_str("  確定時に付け替え1回"); }
+        println_str("");
+        if g.room != 0 { println_str("ボンベ1本を仮配分中"); }
+    }
+    if g.pipe == 3 && station.incident(g.level, g.turn) == 6 {
+        println_str("注意  A停止中のためZは通れません。");
+    }
+    let net = station.supply(g);
+    let mut room: i32 = 3;
+    while room <= 5 {
+        if room == 3 { print_str("H 居住区  "); }
+        if room == 4 { print_str("L 研究室  "); }
+        if room == 5 { print_str("M 医務室  "); }
+        if room == g.room {
+            println_str("ボンベ供給");
+        } else if net.parent[room as usize] < 0 {
+            println_str("未供給（Sからの経路なし）");
+        } else {
+            print_str("配管供給  ");
+            route(net, room);
+            println_str("");
+        }
+        room += 1;
+    }
+}
+
+fn hint(level: i32, more: bool) {
+    if level == 1 { println_str("A-Hの先にある居住区に注目。Hでボンベを使えます。"); }
+    if level == 2 { println_str("Aを通らずにHかLを復旧し、もう一方にボンベを使います。"); }
+    if level == 3 {
+        println_str("最初の破断でボンベを温存する必要はありません。");
+        if more { println_str("2、3ターン目に逆方向へ流せる配管を探しましょう。"); }
+    }
+    if level == 4 {
+        println_str("2ターン目はAを通れません。ボンベを残しておきましょう。");
+        if more { println_str("最後の2ターンは、研究室と医務室が助け合えます。"); }
+    }
+}
+
+fn action(key: i32) -> i32 {
+    if key == 'X' as i32 { return 1; }
+    if key == 'Y' as i32 { return 2; }
+    if key == 'Z' as i32 { return 3; }
+    if key == 'H' as i32 { return 4; }
+    if key == 'L' as i32 { return 5; }
+    if key == 'M' as i32 { return 6; }
+    if key == 'U' as i32 { return 7; }
+    if key == 'C' as i32 { return 8; }
+    0
+}
+
+fn main() -> i32 {
+    let mut g = station.start(1);
+    let mut menu = true;
+    let mut more = false;
+    let mut cleared = [false, false, false, false];
+    let mut total = 0;
+    loop {
+        if menu {
+            println_str("\nBLOOD SPACE STATION");
+            println_str("救援まで毎ターン、有人3室すべてに酸素を届けよう。");
+            println_str("予備配管は双方向。ボンベは1室を1ターンだけ守ります。");
+            let mut i: i32 = 1;
+            while i <= 4 {
+                if cleared[(i - 1) as usize] { print_str("[済] "); } else { print_str("[  ] "); }
+                if i == 1 { println_str("1  最初の警報        入門"); }
+                if i == 2 { println_str("2  分断された基地    初級"); }
+                if i == 3 { println_str("3  三度の破断        中級"); }
+                if i == 4 { println_str("4  最後の付け替え    上級"); }
+                i += 1;
+            }
+            println_str("1〜4 問題選択   Q 終了");
+            let choice = command();
+            if choice == 'Q' as i32 { return 0; }
+            if choice >= 49 && choice <= 52 {
+                g = station.start(choice - 48);
+                menu = false;
+                more = false;
+            }
+            continue;
+        }
+        board(g);
+        if !g.confirmed {
+            if g.level > 1 { println_str("予備配管  X B-H   Y L-M   Z A-M"); }
+            println_str("ボンベ    H 居住区   L 研究室   M 医務室");
+            println_str("U 配分取消   C 仮選択リセット   T 確定   ? ヒント");
+        } else if !station.safe(g) {
+            println_str("救援失敗  未供給の部屋があります。");
+        } else if g.turn == station.turns(g.level) {
+            println_str("救援到着  クリア！");
+            if !cleared[(g.level - 1) as usize] {
+                cleared[(g.level - 1) as usize] = true;
+                total += 1;
+            }
+            if total == 4 { println_str("全4問クリア！"); }
+        } else {
+            println_str("全室供給成功  N 次のターン");
+        }
+        println_str("R 再挑戦   B 問題選択   Q 終了");
+        let key = command();
+        if key == 'Q' as i32 { return 0; }
+        if key == 'B' as i32 { menu = true; continue; }
+        if key == 'R' as i32 { g = station.start(g.level); more = false; continue; }
+        if g.confirmed {
+            if key == 'N' as i32 { g = station.advance(g); }
+            continue;
+        }
+        if key == '?' as i32 { hint(g.level, more); more = true; continue; }
+        if key == 'T' as i32 {
+            if g.level > 1 && g.pipe == 0 {
+                println_str("先に予備配管を選んでください。");
+                continue;
+            }
+            if !station.safe(g) {
+                print_str("未供給の部屋 ");
+                let net = station.supply(g);
+                let mut r: i32 = 3;
+                while r <= 5 {
+                    if station.missing(g, net, r) { node(r); print_str(" "); }
+                    r += 1;
+                }
+                println_str("\nF このまま確定して敗北   その他 選び直す");
+                let confirm = command();
+                if confirm == 'Q' as i32 { return 0; }
+                if confirm != 'F' as i32 { continue; }
+            }
+            g = station.commit(g);
+            continue;
+        }
+        let op_id = action(key);
+        let next = station.edit(g, op_id);
+        if op_id == 0 { println_str("表示されたキーを1つ入力してください。"); }
+        if op_id >= 1 && op_id <= 3 && next.pipe != op_id {
+            println_str("配管を設置・変更できません。");
+        }
+        if op_id >= 4 && op_id <= 6 && next.room == g.room {
+            if g.stock == 0 { println_str("ボンベを使い切りました。"); }
+            else if g.room != 0 { println_str("Uで先に仮配分を取り消してください。"); }
+            else { println_str("配管で供給済みです。"); }
+        }
+        g = next;
+    }
+}

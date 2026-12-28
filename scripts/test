@@ -24,3 +24,6 @@ build/check > build/solutions.txt
 printf '0\n1\n2\n222\n1122\n1222\n' > build/expected-solutions.txt
 diff -u build/expected-solutions.txt build/solutions.txt
 echo 'Station rules and winning paths passed'
+
+"$seed" build src/play.blood -o build/play
+sh tests/play.sh
