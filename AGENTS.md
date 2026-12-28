@@ -29,8 +29,18 @@ Do not bypass scans or paste sensitive findings into issues or article notes.
 
 Before designing, implementing or changing any UI, read and apply the full
 prompt in [docs/ui-design-prompt.md](docs/ui-design-prompt.md). Keep its wording
-and all six sources intact. Document the comparison and the resulting shared
-rules in docs/ui-spec.md when UI work begins. Use Apple HIG as the foundation.
+and all six sources intact. Read [DESIGN.md](DESIGN.md) before every UI task,
+including reviews. Its YAML tokens are the source of truth for shared design
+values. Apply the prose alongside [UI guidance](docs/ui-spec.md) and
+[screen flows](docs/design/05-screens.md). Use Apple HIG as the foundation.
+
+When a design decision changes or a gap is found, update DESIGN.md as needed
+in the same change. Keep tokens, rationale, UI guidance, wireframes, UI code
+and tests consistent. Avoid duplicating raw values in other documents.
+Validate changes with `npx --yes @google/design.md@0.5.0 lint DESIGN.md`.
+Resolve errors and warnings, review the rendered states and log the rationale
+and any unverified behavior in the Zenn notes. Keep this file in English.
+
 Define one spacing scale, a grid, type styles, responsive behavior and accessible
 interactions. Reuse those decisions across all screens and components.
 Test keyboard navigation, visible focus, contrast, zoom, narrow and wide layouts,
