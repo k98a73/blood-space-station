@@ -7,7 +7,7 @@
 
 Bloodの線形型と代数的エフェクトを、資源配分パズルで学ぶ個人開発プロジェクトです。型で防げるミスとゲーム側で判定する条件の違いを、プログラミング言語やパズルに興味のある人が手元で試せるようにします。
 
-**全4問を日本語の端末で遊べます。** [ゲームロジック](src/station.blood)、[端末操作](src/play.blood)、[解の探索](src/check.blood)はBloodで実装しています。ブラウザ版は今後の予定です。
+**全4問をブラウザと日本語の端末で遊べます。** [ゲームロジック](src/station.blood)、[端末操作](src/play.blood)、[解の探索](src/check.blood)はBloodで実装しています。ブラウザ版もBloodが生成する[状態遷移データ](src/check_states.blood)で動作します。
 
 **[ゲーム仕様書 v1.0（承認済み）](docs/game-spec.md)**　基地の構造、故障の種類、ターン進行、勝敗条件、全4問の難易度と解答を記載しています。
 
@@ -23,7 +23,19 @@ Bloodの線形型と代数的エフェクトを、資源配分パズルで学ぶ
 - **本作の設計**　基地を6区画の接続図に単純化し、供給が途絶えた有人区画へ限られたボンベを配るターン制パズルを構想しました。現在の[実験コード](examples/oxygen.blood)では、供給状態をハンドラで切り替え、1本のボンベを線形値として扱います。
 - **技術資料と素材**　[Bloodの公式サンプルと実装状況](https://github.com/jkindrix/blood/tree/3ceccbd2d0a57d43bf6d45a197fdc90d553eddf2)を参照しました。現在の実装にPureFlowのコード、画面、3DモデルやNASAの画像・データは含めていません。NASAやPureFlowとの提携・公認関係はありません。
 
-## 遊び方
+## ブラウザで遊ぶ
+
+[セットアップ](#セットアップと自動テスト)で scripts/test を実行後、**build/blood-space-station.html** をブラウザで開きます。この1ファイルに盤面、全95状態、画像を収録しているため、プレイ時にサーバーやBloodのインストールは必要ありません。配信用の分割版は build/web/ に生成されます。こちらはHTTP経由で開きます。
+
+1. 問題01「最初の警報」を選びます。図の×と各室の状態から、酸素が届かない部屋を探します。
+2. ボンベを仮配分し、「ターンを確定」を押します。未供給室が残る場合は選び直せます。
+3. 問題02からは予備配管も選びます。問題03・04では次の破断を見越して資源を残すか考えましょう。
+
+TabとShift+Tabで移動、EnterまたはSpaceで決定、Escで確認を閉じます。進捗は再読み込みでリセットされます。
+
+![問題02のブラウザ版でボンベを仮配分した状態](docs/design/browser.png)
+
+## 端末で遊ぶ
 
 [セットアップ](#セットアップと自動テスト)の後、端末で `./build/play` を実行します。UTF-8対応の端末を使い、1文字ずつ入力してEnterで送信してください。途中で終了すると進捗はリセットされます。
 
@@ -79,6 +91,15 @@ error[E0802]: linear value used more than once
 
 ビルド後は `./build/oxygen` で正常版だけを実行できます。[再現手順と実験記録](docs/zenn/notes/002-oxygen.md)
 
+### ブラウザ自動テスト
+
+scripts/test 実行後にChromium系ブラウザとPlaywrightを使用します。テスト用のローカルサーバーは自動で終了します。
+
+```sh
+npm install --prefix .tools/ui-test --ignore-scripts playwright@1.56.1
+CHROME="$(command -v chromium)" NODE_PATH="$PWD/.tools/ui-test/node_modules" node tests/browser.cjs
+```
+
 ## 技術構成と開発方針
 
 | 担当 | 採用技術・方針 |
@@ -86,7 +107,7 @@ error[E0802]: linear value used more than once
 | 判定ロジック | Blood、LLVM 19、GCC |
 | テストとCI | POSIXシェル、GitHub Actions、Betterleaks |
 | 端末版 | Bloodと標準入力。パズルの判定と表示を別モジュールに分離 |
-| 画面（計画） | HTML、CSS、JavaScript、SVG。判定と描画を分離し、[UI設計プロンプト](docs/ui-design-prompt.md)を適用。[表示規則](docs/ui-spec.md)を参照 |
+| ブラウザ版 | HTML、CSS、JavaScript、SVG。判定と描画を分離し、[UI設計プロンプト](docs/ui-design-prompt.md)を適用。[表示規則](docs/ui-spec.md)を参照 |
 | 運用 | ローカル実行。既存のPCを利用し、有料API・常時稼働サーバーは不要 |
 
 mainを常に動かせる状態に保つトランクベース開発を採用しています。小さく変更し、pushとプルリクエストのたびにテストと漏洩検査を実行します。
@@ -97,7 +118,7 @@ mainを常に動かせる状態に保つトランクベース開発を採用し�
 - [x] 6区画の配管と故障後の到達判定
 - [x] ボンベ配分、残数の検算、1ターンの生存判定
 - [x] 端末で全4問をプレイ、ヒントと再挑戦
-- [ ] キーボードで操作でき、色と文字で供給状態が分かる2D盤面
+- [x] キーボードで操作でき、色と文字で供給状態が分かる2D盤面
 - [ ] プレイデモとZenn記事の公開
 
 実際の気圧や流量は扱いません。教育・娯楽向けの簡易モデルで、生命維持設備の設計には使用できません。

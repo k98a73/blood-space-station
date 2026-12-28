@@ -1,6 +1,6 @@
 # 03　基本設計書｜Bloodとブラウザの境界
 
-**方式案**　Bloodで操作前後の対応表をビルド時に生成し、HTML・CSS・JavaScript・SVGと一緒に配信する。現行の[CLI](../../src/play.blood)は引き続き[判定モジュール](../../src/station.blood)を直接使う。以下の生成・配信部分は今後の実装対象。
+**方式案**　Bloodで操作前後の対応表をビルド時に生成し、HTML・CSS・JavaScript・SVGと一緒に配信する。現行の[CLI](../../src/play.blood)は引き続き[判定モジュール](../../src/station.blood)を直接使う。[生成処理](../../scripts/package.mjs)は静的配信用と単一HTML用の両方を出力する。一般公開は別途判断する。
 
 ```mermaid
 flowchart LR

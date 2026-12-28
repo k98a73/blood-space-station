@@ -17,3 +17,7 @@ jobs:
           fi
       - run: scripts/install-blood
       - run: scripts/test
+      - name: Exercise browser and standalone builds
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ui-test" --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          CHROME="$(command -v google-chrome)" NODE_PATH="$RUNNER_TEMP/ui-test/node_modules" node tests/browser.cjs
