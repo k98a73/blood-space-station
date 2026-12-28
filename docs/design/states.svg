@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="880" viewBox="0 0 1040 880" font-family="system-ui, Noto Sans CJK JP, sans-serif"><title>問題選択と警告、確定後の分岐。各枠は別の状態</title>
+<rect x="0" y="0" width="1040" height="880" rx="0" fill="#091521" stroke="none" stroke-width="2"/>
+<rect x="24" y="24" width="488" height="256" rx="12" fill="#14263A" stroke="none" stroke-width="2"/>
+<text x="48" y="60" font-size="16" fill="#B5C6DB" font-weight="700" text-anchor="start">S1   問題選択</text>
+<text x="48" y="104" font-size="20" fill="#EFF6FF" font-weight="700" text-anchor="start">全3室を救援まで守ろう</text>
+<rect x="48" y="128" width="216" height="48" rx="8" fill="#091521" stroke="#89BDFF" stroke-width="2"/>
+<text x="156.0" y="158" font-size="16" fill="#89BDFF" font-weight="700" text-anchor="middle">01 入門  1T  ✓済</text>
+<rect x="272" y="128" width="216" height="48" rx="8" fill="#091521" stroke="#89BDFF" stroke-width="2"/>
+<text x="380.0" y="158" font-size="16" fill="#89BDFF" font-weight="700" text-anchor="middle">02 初級  1T</text>
+<rect x="48" y="192" width="216" height="48" rx="8" fill="#091521" stroke="#89BDFF" stroke-width="2"/>
+<text x="156.0" y="222" font-size="16" fill="#89BDFF" font-weight="700" text-anchor="middle">03 中級  3T</text>
+<rect x="272" y="192" width="216" height="48" rx="8" fill="#091521" stroke="#89BDFF" stroke-width="2"/>
+<text x="380.0" y="222" font-size="16" fill="#89BDFF" font-weight="700" text-anchor="middle">04 上級  4T</text>
+<rect x="528" y="24" width="488" height="256" rx="12" fill="#14263A" stroke="none" stroke-width="2"/>
+<text x="552" y="60" font-size="16" fill="#B5C6DB" font-weight="700" text-anchor="start">D1   未供給の確認</text>
+<text x="552" y="112" font-size="20" fill="#FF9089" font-weight="700" text-anchor="start">研究室に酸素が届きません</text>
+<text x="552" y="152" font-size="16" fill="#EFF6FF" font-weight="400" text-anchor="start">確定すると、この問題は救援失敗です。</text>
+<rect x="552" y="200" width="216" height="48" rx="8" fill="#89BDFF" stroke="#89BDFF" stroke-width="2"/>
+<text x="660.0" y="230" font-size="16" fill="#091521" font-weight="700" text-anchor="middle">選び直す</text>
+<rect x="776" y="200" width="216" height="48" rx="8" fill="#091521" stroke="#FF9089" stroke-width="2"/>
+<text x="884.0" y="230" font-size="16" fill="#FF9089" font-weight="700" text-anchor="middle">このまま確定</text>
+<rect x="24" y="312" width="488" height="256" rx="12" fill="#14263A" stroke="none" stroke-width="2"/>
+<text x="48" y="348" font-size="16" fill="#B5C6DB" font-weight="700" text-anchor="start">S3   ターン成功</text>
+<text x="48" y="400" font-size="20" fill="#65E1C1" font-weight="700" text-anchor="start">3室に酸素が届きました</text>
+<text x="48" y="440" font-size="16" fill="#EFF6FF" font-weight="400" text-anchor="start">ボンベ残り0本。次はB–Mが破断します。</text>
+<rect x="48" y="488" width="216" height="48" rx="8" fill="#89BDFF" stroke="#89BDFF" stroke-width="2"/>
+<text x="156.0" y="518" font-size="16" fill="#091521" font-weight="700" text-anchor="middle">次のターン</text>
+<rect x="272" y="488" width="216" height="48" rx="8" fill="#091521" stroke="#B5C6DB" stroke-width="2"/>
+<text x="380.0" y="518" font-size="16" fill="#B5C6DB" font-weight="700" text-anchor="middle">問題選択</text>
+<rect x="528" y="312" width="488" height="256" rx="12" fill="#14263A" stroke="none" stroke-width="2"/>
+<text x="552" y="348" font-size="16" fill="#B5C6DB" font-weight="700" text-anchor="start">S3   救援失敗</text>
+<text x="552" y="400" font-size="20" fill="#FF9089" font-weight="700" text-anchor="start">研究室が未供給でした</text>
+<text x="552" y="440" font-size="16" fill="#EFF6FF" font-weight="400" text-anchor="start">A停止中はZを通って酸素を送れません。</text>
+<rect x="552" y="488" width="216" height="48" rx="8" fill="#89BDFF" stroke="#89BDFF" stroke-width="2"/>
+<text x="660.0" y="518" font-size="16" fill="#091521" font-weight="700" text-anchor="middle">再挑戦</text>
+<rect x="776" y="488" width="216" height="48" rx="8" fill="#091521" stroke="#B5C6DB" stroke-width="2"/>
+<text x="884.0" y="518" font-size="16" fill="#B5C6DB" font-weight="700" text-anchor="middle">問題選択</text>
+<rect x="24" y="600" width="488" height="256" rx="12" fill="#14263A" stroke="none" stroke-width="2"/>
+<text x="48" y="636" font-size="16" fill="#B5C6DB" font-weight="700" text-anchor="start">S3   救援到着</text>
+<text x="48" y="688" font-size="20" fill="#65E1C1" font-weight="700" text-anchor="start">救援到着！</text>
+<text x="48" y="728" font-size="16" fill="#EFF6FF" font-weight="400" text-anchor="start">問題02クリア。達成済み 2 / 4 問。</text>
+<rect x="48" y="776" width="216" height="48" rx="8" fill="#89BDFF" stroke="#89BDFF" stroke-width="2"/>
+<text x="156.0" y="806" font-size="16" fill="#091521" font-weight="700" text-anchor="middle">問題選択</text>
+<rect x="272" y="776" width="216" height="48" rx="8" fill="#091521" stroke="#B5C6DB" stroke-width="2"/>
+<text x="380.0" y="806" font-size="16" fill="#B5C6DB" font-weight="700" text-anchor="middle">再挑戦</text>
+<rect x="528" y="600" width="488" height="256" rx="12" fill="#14263A" stroke="none" stroke-width="2"/>
+<text x="552" y="636" font-size="16" fill="#B5C6DB" font-weight="700" text-anchor="start">E1   データ取得失敗</text>
+<text x="552" y="688" font-size="20" fill="#FFC66D" font-weight="700" text-anchor="start">問題データを読み込めません</text>
+<text x="552" y="728" font-size="16" fill="#EFF6FF" font-weight="400" text-anchor="start">接続を確認して再試行してください。</text>
+<rect x="552" y="776" width="216" height="48" rx="8" fill="#89BDFF" stroke="#89BDFF" stroke-width="2"/>
+<text x="660.0" y="806" font-size="16" fill="#091521" font-weight="700" text-anchor="middle">再試行</text>
+</svg>

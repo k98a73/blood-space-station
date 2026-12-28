@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1168" height="784" viewBox="0 0 1168 784" font-family="system-ui, Noto Sans CJK JP, sans-serif"><title>問題02の仮配分、デスクトップ</title>
+<rect x="0" y="0" width="1168" height="784" rx="0" fill="#091521" stroke="none" stroke-width="2"/>
+<text x="32" y="48" font-size="16" fill="#65E1C1" font-weight="700" text-anchor="start">BLOOD   /   SPACE STATION</text>
+<rect x="840" y="16" width="136" height="48" rx="8" fill="#091521" stroke="#B5C6DB" stroke-width="2"/>
+<text x="908.0" y="46" font-size="16" fill="#B5C6DB" font-weight="700" text-anchor="middle">再挑戦</text>
+<rect x="992" y="16" width="144" height="48" rx="8" fill="#091521" stroke="#B5C6DB" stroke-width="2"/>
+<text x="1064.0" y="46" font-size="16" fill="#B5C6DB" font-weight="700" text-anchor="middle">問題選択</text>
+<text x="32" y="104" font-size="24" fill="#EFF6FF" font-weight="700" text-anchor="start">02　分断された基地</text>
+<text x="1136" y="104" font-size="16" fill="#B5C6DB" font-weight="700" text-anchor="end">初級    /    ターン 1 / 1</text>
+<rect x="32" y="128" width="720" height="624" rx="12" fill="#14263A" stroke="none" stroke-width="2"/>
+<rect x="776" y="128" width="360" height="624" rx="12" fill="#14263A" stroke="none" stroke-width="2"/>
+<text x="56" y="168" font-size="20" fill="#EFF6FF" font-weight="700" text-anchor="start">基地の供給状況</text>
+<text x="728" y="168" font-size="16" fill="#65E1C1" font-weight="700" text-anchor="end">3 / 3 室　供給予定</text>
+<rect x="56" y="192" width="672" height="48" rx="12" fill="#091521" stroke="none" stroke-width="2"/>
+<text x="72" y="222" font-size="16" fill="#FF9089" font-weight="700" text-anchor="start">現在  1　×  第1中継区 A 停止　接続する配管がすべて無効</text>
+<g transform="translate(96 264)">
+<path d="M48 40 H240 M144 40 V120" stroke="#8297B4" fill="none" stroke-width="4" stroke-linejoin="round" stroke-dasharray="6 6"/>
+<path d="M144 120 V200 H240" stroke="#65E1C1" fill="none" stroke-width="4" stroke-linejoin="round" />
+<path d="M144 200 H48 V40" stroke="#E2CBFF" fill="none" stroke-width="4" stroke-linejoin="round" stroke-dasharray="10 5"/>
+<path d="M136 156 L144 164 L152 156" stroke="#65E1C1" fill="none" stroke-width="4" stroke-linejoin="round" />
+<path d="M188 192 L196 200 L188 208" stroke="#65E1C1" fill="none" stroke-width="4" stroke-linejoin="round" />
+<path d="M40 128 L48 120 L56 128 M100 192 L92 200 L100 208" stroke="#E2CBFF" fill="none" stroke-width="4" stroke-linejoin="round" />
+<text x="24" y="164" font-size="16" fill="#E2CBFF" font-weight="700" text-anchor="start">X</text>
+<rect x="24" y="16" width="48" height="48" rx="8" fill="#091521" stroke="#65E1C1" stroke-width="2"/>
+<text x="48" y="46" font-size="18" fill="#65E1C1" font-weight="700" text-anchor="middle">H</text>
+<rect x="120" y="16" width="48" height="48" rx="8" fill="#091521" stroke="#FF9089" stroke-width="2"/>
+<text x="144" y="46" font-size="18" fill="#FF9089" font-weight="700" text-anchor="middle">A ×</text>
+<rect x="216" y="16" width="48" height="48" rx="8" fill="#091521" stroke="#FFC66D" stroke-width="2"/>
+<text x="240" y="46" font-size="18" fill="#FFC66D" font-weight="700" text-anchor="middle">L</text>
+<rect x="120" y="96" width="48" height="48" rx="8" fill="#091521" stroke="#65E1C1" stroke-width="2"/>
+<text x="144" y="126" font-size="18" fill="#65E1C1" font-weight="700" text-anchor="middle">S</text>
+<rect x="120" y="176" width="48" height="48" rx="8" fill="#091521" stroke="#65E1C1" stroke-width="2"/>
+<text x="144" y="206" font-size="18" fill="#65E1C1" font-weight="700" text-anchor="middle">B</text>
+<rect x="216" y="176" width="48" height="48" rx="8" fill="#091521" stroke="#65E1C1" stroke-width="2"/>
+<text x="240" y="206" font-size="18" fill="#65E1C1" font-weight="700" text-anchor="middle">M</text>
+</g>
+<text x="456" y="304" font-size="16" fill="#65E1C1" font-weight="400" text-anchor="start">S　酸素源</text>
+<text x="456" y="344" font-size="16" fill="#EFF6FF" font-weight="400" text-anchor="start">A・B　中継区</text>
+<text x="456" y="384" font-size="16" fill="#FF9089" font-weight="400" text-anchor="start">×　停止</text>
+<text x="456" y="424" font-size="16" fill="#65E1C1" font-weight="400" text-anchor="start">→　配管供給</text>
+<text x="456" y="464" font-size="16" fill="#E2CBFF" font-weight="400" text-anchor="start">X　予備配管（仮）</text>
+<text x="56" y="552" font-size="16" fill="#EFF6FF" font-weight="700" text-anchor="start">H 居住区</text>
+<text x="160" y="552" font-size="16" fill="#65E1C1" font-weight="400" text-anchor="start">配管  S → B → H</text>
+<text x="56" y="584" font-size="16" fill="#EFF6FF" font-weight="700" text-anchor="start">L 研究室</text>
+<text x="160" y="584" font-size="16" fill="#FFC66D" font-weight="400" text-anchor="start">ボンベ（仮）</text>
+<text x="56" y="616" font-size="16" fill="#EFF6FF" font-weight="700" text-anchor="start">M 医務室</text>
+<text x="160" y="616" font-size="16" fill="#65E1C1" font-weight="400" text-anchor="start">配管  S → B → M</text>
+<text x="56" y="688" font-size="16" fill="#B5C6DB" font-weight="400" text-anchor="start">予備配管を変更すると、ボンベの仮配分が解除されます。</text>
+<rect x="552" y="560" width="160" height="48" rx="8" fill="#091521" stroke="#89BDFF" stroke-width="2"/>
+<text x="632.0" y="590" font-size="16" fill="#89BDFF" font-weight="700" text-anchor="middle">ヒントを表示</text>
+<text x="800" y="176" font-size="18" fill="#EFF6FF" font-weight="700" text-anchor="start">予備配管</text>
+<text x="800" y="208" font-size="16" fill="#B5C6DB" font-weight="400" text-anchor="start">初回設置　付け替え 0 回</text>
+<rect x="800" y="224" width="312" height="48" rx="8" fill="#E2CBFF" stroke="#E2CBFF" stroke-width="2"/>
+<text x="956.0" y="254" font-size="16" fill="#091521" font-weight="700" text-anchor="middle">✓ X　B–H</text>
+<rect x="800" y="280" width="312" height="48" rx="8" fill="#091521" stroke="#89BDFF" stroke-width="2"/>
+<text x="956.0" y="310" font-size="16" fill="#89BDFF" font-weight="700" text-anchor="middle">Y　L–M</text>
+<rect x="800" y="336" width="312" height="48" rx="8" fill="#091521" stroke="#89BDFF" stroke-width="2"/>
+<text x="956.0" y="366" font-size="16" fill="#89BDFF" font-weight="700" text-anchor="middle">Z　A–M（A停止中）</text>
+<text x="800" y="424" font-size="18" fill="#EFF6FF" font-weight="700" text-anchor="start">ボンベ　残り 1 本</text>
+<text x="800" y="456" font-size="16" fill="#FFC66D" font-weight="400" text-anchor="start">L に仮配分中　確定後 0 本</text>
+<rect x="800" y="472" width="312" height="48" rx="8" fill="#091521" stroke="#89BDFF" stroke-width="2"/>
+<text x="956.0" y="502" font-size="16" fill="#89BDFF" font-weight="700" text-anchor="middle">配分を取り消す</text>
+<rect x="800" y="544" width="312" height="48" rx="8" fill="#65E1C1" stroke="#65E1C1" stroke-width="2"/>
+<text x="956.0" y="574" font-size="16" fill="#091521" font-weight="700" text-anchor="middle">ターンを確定</text>
+<rect x="800" y="600" width="312" height="48" rx="8" fill="#091521" stroke="#B5C6DB" stroke-width="2"/>
+<text x="956.0" y="630" font-size="16" fill="#B5C6DB" font-weight="700" text-anchor="middle">仮選択をリセット</text>
+<text x="800" y="704" font-size="16" fill="#B5C6DB" font-weight="400" text-anchor="start">確定までは変更できます。</text>
+</svg>

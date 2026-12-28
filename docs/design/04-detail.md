@@ -43,7 +43,7 @@ UTF-8。最上位は schemaVersion（整数1）、buildId（対象コミット�
 - parent の順序は S、A、B、H、L、M。Sは0、未到達は−1。他は親の添字。親をSまで逆にたどって反転し、S→B→Hなどの文字列を作る。ボンベは経路を作らない。
 - rooms は pipe / tank / missing。missingは未供給の有人室IDの配列。spareBlockedは停止区画を端点に持つ予備配管。移設予定回数moveCostは仮選択中だけ0か1。確定時は0に戻す。
 - phaseは plan、passed（途中成功）、won（最終成功）、lost（供給不足）。確定後はBloodのsafeと最終ターン判定から生成。nextの参照先が存在しない場合はデータ不正。
-- disabledは表示対象で実行不可の操作と理由。初回接続前のcommitはchoosePipe、移設不可はlocked、予約済みはreserved、既に接続中はselected、配管供給済みはsupplied、残数なしはempty、取消対象なしはunchanged。隣に日本語で理由を示す。非表示の操作は両辞書に含めない。
+- disabledは表示対象で実行不可の操作と理由。初回接続前のcommitはchoosePipe、移設不可はlocked、予約済みで再配分不可はreserved、既に接続中はselected、配管供給済みはsupplied、残数なしはempty、取消対象なしはunchanged。配分先を取消ボタンにまとめた場合は理由をグループ内に示す。その他は隣に日本語で理由を示す。問題01の配管操作や終局後の編集など、操作グループ全体が対象外なら両辞書に含めない。
 
 ## 3. 操作と表示の分離
 
