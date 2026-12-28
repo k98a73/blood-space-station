@@ -108,3 +108,12 @@ dialog p{margin:16px 0}
  button:focus-visible{outline-color:Highlight}
  .map svg{forced-color-adjust:none;background:var(--canvas)}
 }
+.guide{margin-top:16px;background:var(--surface);border-left:solid 8px var(--primary);padding:8px 16px;border-radius:8px}
+.guide p{color:var(--ink);flex:1 1 240px}
+.missions{margin-top:16px}
+.choices,.forecastGrid{display:flex;gap:8px;flex-wrap:wrap}
+.choices button{flex:1 0 auto;width:auto;padding:8px}
+.forecastGrid .inset{flex:1 1 176px}
+#controls button[aria-pressed=true].row{background:var(--canvas);color:var(--ink);border-color:var(--primary);border-left-width:8px}
+#controls:focus{outline:solid 3px var(--action)}
+@media(min-width:840px){.jump{display:none}}

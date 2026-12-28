@@ -33,7 +33,7 @@ export function board(s,fault){
     const spare=i>=5
     if(spare && i!==s.pipe+4) return
     const broken=!spare && i+1===fault
-    const blocked=broken || fault===6 && (a===1 || b===1)
+    const blocked=broken || fault>=6 && (a===fault-5 || b===fault-5)
     const flow=used.has(b)&&s.parent[b]===a?1:used.has(a)&&s.parent[a]===b?-1:0
     const color=blocked?'var(--boundary)':spare?'var(--spare)':flow?'var(--primary)':'var(--boundary)'
     const draw=(u,v)=>segment(u,v,flow,color,blocked?'3 5':spare?'9 4':'none')
@@ -44,7 +44,7 @@ export function board(s,fault){
     if(spare) svg+=`<text x="${[24,264,208][i-5]}" y="${[160,128,112][i-5]}" fill="var(--spare)">${'XYZ'[i-5]}</text>`
   })
   points.forEach(([x,y],i)=>{
-    const stop=fault===6 && i===1
+    const stop=fault>=6 && i===fault-5
     const status=s.rooms[nodes[i]]
     const color=stop||status==='missing'?'fault':status==='tank'?'tank':s.parent[i]<0?'boundary':'primary'
     svg+=`<g transform="translate(${x} ${y})"><rect x="-24" y="-24" width="48" height="48" rx="8" stroke="var(--${color})" stroke-width="2" fill="var(--surface)"/>

@@ -23,3 +23,9 @@ READMEの手順で scripts/test を実行し、build/rescue.txt を確認する�
 ## 限界と記事素材
 
 計画の候補を増やすと配信データが大きくなる。今回の3作戦では基本問題込みのJSONは92,771バイト。難易度の感じ方は未評価。[Bloodの固定版](https://github.com/jkindrix/blood/tree/3ceccbd2d0a57d43bf6d45a197fdc90d553eddf2)と上記の自作コードを参照。
+
+## 操作の検証
+
+a6b95b5の計算結果を[作戦画面](../../design/rescue.png)に反映。操作欄が予告から離れるスマートフォン幅では、T番号の横に故障箇所を併記した。基本01は画面上部の案内だけでも配分と確定ができる。
+
+Chromium 156の自動操作で1280px幅のキーボード、390・320px幅のタッチエミュレーションを確認。初期計画で作戦01のT3に失敗後、練り直して全作戦の★を取得し、経路を再表示できた。実機と読み上げは未検証。掲載した自作画面のPNGはIHDR、IDAT、IENDのみ。[回帰テスト](../../../tests/browser.cjs)は scripts/test の後に node tests/browser.cjs で実行する。
