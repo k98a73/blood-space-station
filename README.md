@@ -1,24 +1,81 @@
 # Blood Space Station
 
-宇宙基地の配管が途切れた。残った酸素ボンベをどの部屋に回せば、全員が次のターンまで生き延びられるか？
+[![Blood](https://github.com/k98a73/blood-space-station/actions/workflows/blood.yml/badge.svg?branch=main)](https://github.com/k98a73/blood-space-station/actions/workflows/blood.yml)
+[![Betterleaks](https://github.com/k98a73/blood-space-station/actions/workflows/betterleaks.yml/badge.svg?branch=main)](https://github.com/k98a73/blood-space-station/actions/workflows/betterleaks.yml)
 
-[Blood](https://github.com/jkindrix/blood) の線形型と代数的エフェクトを試す、個人開発のパズル。現段階はボンベ1本を扱う実験です。実際の生命維持設備をモデル化するものではありません。
+**宇宙基地の配管が途切れた。予備の酸素ボンベは1本。居住区と研究室の両方を救うには、どこに予備の配管を通す？**
 
-## 最初の実験
+Bloodの線形型と代数的エフェクトを、資源配分パズルで学ぶ個人開発プロジェクトです。型で防げるミスとゲーム側で判定する条件の違いを、プログラミング言語やパズルに興味のある人が手元で試せるようにします。
 
-Bloodのコンパイラを bloodc として使える環境で実行します。[検証環境と再現手順](docs/zenn/notes/002-oxygen.md)も参照してください。
+**現在はCLIで動く技術検証版です。** 1本のボンベを保管するか使うかを検証できます。盤面、プレイヤー操作、ブラウザ版は今後の開発対象です。
 
-```sh
-bloodc run examples/oxygen.blood
+## 着想元と、このプロジェクトで設計した部分
+
+国内外7大会の[18案を比較](docs/zenn/candidates.md)しました。総合点は32/35点で同率5位。故障の影響を図で見せながら、ボンベの二重使用をコンパイル時に検出できる点を重視して選びました。[選定の経緯](docs/zenn/notes/001-selection.md)に評価軸と他の候補を残しています。
+
+- **題材の出典**　NASA International Space Apps Challenge 2025 の課題「Your Home in Space: The Habitat Layout Creator」とブラジルの[PureFlowの作品](https://www.spaceappschallenge.org/2025/find-a-team/pureflow2/?tab=project)です。[NASAの受賞記録](https://www.nasa.gov/learning-resources/stem-engagement-at-nasa/nasa-announces-2025-international-space-apps-challenge-global-winners/)によると、同チームは宇宙居住施設を3Dで設計・検証し、太陽嵐などの影響を試せる仕組みを開発しました。宇宙の居住環境と故障への備えを扱う点に着想を得ました。
+- **本作の設計**　基地を6区画の接続図に単純化し、供給が途絶えた有人区画へ限られたボンベを配るターン制パズルを構想しました。現在の[実験コード](examples/oxygen.blood)では、供給状態をハンドラで切り替え、1本のボンベを線形値として扱います。
+- **技術資料と素材**　[Bloodの公式サンプルと実装状況](https://github.com/jkindrix/blood/tree/3ceccbd2d0a57d43bf6d45a197fdc90d553eddf2)を参照しました。現在の実装にPureFlowのコード、画面、3DモデルやNASAの画像・データは含めていません。NASAやPureFlowとの提携・公認関係はありません。
+
+## デモと動作原理
+
+| 独立した試行 | ボンベの扱い | 結果 |
+|---|---|---|
+| 酸素が届く | 保管する | 残り1本 |
+| 供給が途切れる | 使用する | 残り0本 |
+| 同じボンベを2回使うコードに変更 | 型検査で拒否 | E0802 |
+
+```blood
+fn remaining() -> i32 / {Supply} {
+    let connected = perform Supply.connected();
+    let tank: linear i32 = 1;
+    if connected == 1 { store(tank) } else { deploy(tank) }
+}
 ```
 
-通常時は予備が1本残り、供給断では0本になります。2つの独立した試行です。
+Bloodの `Supply` が供給状態の問い合わせを定義し、`Circuit` がシナリオごとの値を返します。`linear` は同じ変数をちょうど1回使うよう検査します。別の変数に同じボンベを重複登録するミスや、全室に酸素が届くかどうかは別途検証が必要です。
 
-## 次に作るもの
+## セットアップと自動テスト
 
-1. 6区画の接続図と、故障後も酸素源から到達できる区画の判定
-2. 孤立した有人区画へのボンベ配分と、全区画で1ターン生存できるかのテスト
-3. 故障箇所を選び、供給経路、残数、結果を文字と色で確認できる2D画面
+Linux x86-64、Git、curl、SHA-256が照合できるcoreutils、GCC、LLVM 19（llc-19）が必要です。インストーラーは指定コミットのBloodコンパイラとランタイムをダウンロードし、ハッシュを照合してプロジェクト内の .tools に配置します。
+
+```sh
+git clone https://github.com/k98a73/blood-space-station.git
+cd blood-space-station
+scripts/install-blood
+scripts/test
+```
+
+テストは通常時と供給断の出力を順に照合し、二重使用を加えたコピーで意図したコンパイルエラーを確認します。次の表示を含み、スクリプト全体が終了コード0で終われば成功です。
+
+```text
+1
+0
+error[E0802]: linear value used more than once
+```
+
+ビルド後は `./build/oxygen` で正常版だけを実行できます。[再現手順と実験記録](docs/zenn/notes/002-oxygen.md)
+
+## 技術構成と開発方針
+
+| 担当 | 採用技術・方針 |
+|---|---|
+| 判定ロジック | Blood、LLVM 19、GCC |
+| テストとCI | POSIXシェル、GitHub Actions、Betterleaks |
+| 画面（計画） | HTML、CSS、JavaScript、SVG。判定と描画を分離し、[UI設計プロンプト](docs/ui-design-prompt.md)を適用 |
+| 運用 | ローカル実行。既存のPCを利用し、有料API・常時稼働サーバーは不要 |
+
+mainを常に動かせる状態に保つトランクベース開発を採用しています。小さく変更し、pushとプルリクエストのたびにテストと漏洩検査を実行します。
+
+## ロードマップ
+
+- [x] 予備ボンベ1本の分岐と二重使用の自動テスト
+- [ ] 6区画の配管と故障後の到達判定
+- [ ] ボンベ配分、残数の検算、1ターンの生存判定
+- [ ] キーボードで操作でき、色と文字で供給状態が分かる2D盤面
+- [ ] プレイデモとZenn記事の公開
+
+実際の気圧や流量は扱いません。教育・娯楽向けの簡易モデルで、生命維持設備の設計には使用できません。
 
 ## 公開前のチェック
 
@@ -38,3 +95,9 @@ Gitの名前は公開用の別名、メールはGitHubのSettings → Emailsで�
 標準の秘密情報検出にメール、日本の携帯番号、一部のホームパスを追加しています。氏名、住所、画像内の情報やメタデータなどは目視で確認してください。
 
 [Zenn執筆ノート](docs/zenn/README.md) ・ [開発エージェント向け指示](AGENTS.md)
+
+## 作者・ライセンス
+
+個人開発　[k98a73](https://github.com/k98a73) ／ [不具合報告・提案](https://github.com/k98a73/blood-space-station/issues)
+
+このリポジトリ独自のコードと文書のライセンスは未設定です。[Blood](https://github.com/jkindrix/blood) と [Betterleaks](https://github.com/betterleaks/betterleaks) にはそれぞれのライセンスが適用されます。
